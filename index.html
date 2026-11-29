@@ -20,6 +20,7 @@ window.TG_READY = new Promise(function(res){
 </script>
 <script src="words.js" defer></script>
 <script src="cpp.js" defer></script>
+<script src="cpp_lessons.js" defer></script>
 <style>
 :root{--bg:#0b1020;--card:#141a2e;--card2:#1b2340;--line:#232c4d;--tx:#eef1ff;--hint:#8b93b8;--acc:#7c5cff;--acc2:#4cc9f0;--ok:#22c55e;--bad:#ef4444;--warn:#f59e0b;--ice:#60a5fa;--grad:linear-gradient(135deg,#7c5cff 0%,#4cc9f0 100%);--navbg:rgba(11,16,32,.92);--glow:rgba(76,201,240,.55)}
 html[data-theme=light]{--bg:#f3f5fb;--card:#ffffff;--card2:#eef1f8;--line:#e2e6f0;--tx:#161b2e;--hint:#68708c;--navbg:rgba(255,255,255,.92)}
@@ -163,6 +164,56 @@ nav a em{position:absolute;top:-3px;left:56%;background:var(--bad);color:#fff;fo
 .goalset button{background:var(--card2);color:var(--tx);padding:9px 2px;font-size:12px;line-height:1.25}
 .goalset button.on{background:var(--grad);color:#fff}
 .goalset b{display:block;font-size:16px}
+/* ===== 5.0: обновлённый интерфейс ===== */
+:root{--sh:0 6px 22px rgba(0,0,0,.28)}
+html[data-theme=light]{--sh:0 4px 16px rgba(30,40,80,.08)}
+.card{box-shadow:var(--sh);border-radius:20px}
+.hero{box-shadow:0 10px 30px rgba(0,0,0,.3)}
+h1{font-size:23px}
+.apphead{display:flex;align-items:center;gap:8px;margin:2px 2px 12px}
+.apphead b{font-size:22px;letter-spacing:-.3px;flex:1}
+.chip{display:inline-flex;align-items:center;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:5px 10px;font-size:13px;font-weight:600;white-space:nowrap}
+.chip .mb{width:34px;height:5px;border-radius:3px;background:var(--card2);overflow:hidden;display:inline-block}
+.chip .mb i{display:block;height:100%;background:var(--grad)}
+.cta{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:16px;border-radius:20px;margin-bottom:12px;box-shadow:var(--sh)}
+.cta .e{font-size:30px;flex:none}.cta b{display:block;font-size:17px}.cta small{opacity:.9;font-weight:500}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 6px;text-align:center;cursor:pointer;box-shadow:var(--sh);transition:transform .08s}
+.tile:active{transform:scale(.96)}.tile .e{font-size:26px;display:block}.tile b{display:block;font-size:13px;margin-top:2px}.tile span{font-size:11px;color:var(--hint)}
+.part{display:flex;align-items:center;gap:10px;margin:4px 0 12px}
+.part b{flex:1}.part .bar{width:80px;margin:0}
+details.card>summary,details.sec>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;font-weight:600}
+details>summary::-webkit-details-marker{display:none}
+details.card>summary:after,details.sec>summary:after{content:"›";margin-left:auto;color:var(--hint);font-size:20px;transition:transform .2s}
+details[open]>summary:after{transform:rotate(90deg)}
+details.card[open]>summary{margin-bottom:12px}
+details.sec{background:var(--card2);border-radius:16px;padding:12px 14px;margin-bottom:8px}
+details.sec[open]>summary{margin-bottom:8px}
+.steps{display:flex;gap:6px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none}
+.steps::-webkit-scrollbar{display:none}
+.stp{flex:none;display:flex;align-items:center;gap:5px;padding:6px 10px;border-radius:12px;background:var(--card2);font-size:12px;font-weight:600;cursor:pointer;border:1.5px solid transparent;color:var(--hint)}
+.stp.dn{color:var(--ok)}.stp.cur{border-color:var(--acc2);color:var(--tx)}
+.segs{display:flex;gap:4px;flex:1}.segs i{flex:1;height:6px;border-radius:3px;background:var(--card2)}.segs i.on{background:var(--grad)}
+.slide h2{font-size:21px}
+.slide p{font-size:16px;line-height:1.55;margin:6px 0 4px}
+.runbar{display:flex;gap:8px;margin:-4px 0 8px}
+.runbar button{flex:1;padding:8px 10px;font-size:13px;border-radius:11px}
+.out{background:#0a0e1c;color:#c3e88d;border-radius:12px;padding:10px 12px;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;margin:0 0 10px;border:1px solid var(--line)}
+.out .lb{color:#6b7394;font-size:11px;display:block;margin-bottom:2px;font-family:inherit}
+.mq{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
+.mq .qq{font-weight:600;margin-bottom:2px}
+.sticky{position:sticky;bottom:calc(78px + env(safe-area-inset-bottom));z-index:3;padding-top:8px}
+.sticky button{box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.cheat{margin:0;padding-left:18px}.cheat li{margin:5px 0;font-family:ui-monospace,Menlo,Consolas,"Roboto Mono",monospace;font-size:13px}
+.err{border-radius:12px;background:var(--card2);padding:9px 11px;margin-top:8px;font-size:13px}
+.err code{display:block;white-space:pre-wrap;font-size:12.5px;margin:3px 0}
+.err .bd{color:#f87171}.err .gd{color:#4ade80}
+nav a{transition:color .2s}
+nav a.on{background:transparent;color:var(--acc2)}
+nav a.on span{transform:translateY(-1px) scale(1.12)}
+nav a span{transition:transform .2s}
+nav a.on:before{content:"";position:absolute;top:-8px;left:30%;right:30%;height:3px;border-radius:0 0 3px 3px;background:var(--grad)}
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 </style>
 </head>
 <body>
@@ -171,7 +222,7 @@ nav a em{position:absolute;top:-3px;left:56%;background:var(--bad);color:#fff;fo
 <div id="toast"></div>
 <script>
 "use strict";
-const VERSION='4.0';
+const VERSION='5.0';
 let tg=null, inTg=false, cloud=null, canConfirm=false;
 const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone===true;
 /* Звуки: синтезируем на лету, без файлов */
@@ -278,7 +329,7 @@ document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==
 
 /* ================= Очки и цель дня ================= */
 // Очки знаний за день (для цели дня и серии)
-function learnXp(k){ const d=S.days[k]; if(!d) return 0; let x=(d.rev||0)+(d.nw||0)+(d.en||0); if(d.q===1) x+=5; else if(d.q===0) x+=2; x+=(d.cq||0)*3+(d.cqp||0)*20+(d.ct||0)*25+(d.cp||0)*5+(d.ex||0)*10+(d.mx||0)*10; return x; }
+function learnXp(k){ const d=S.days[k]; if(!d) return 0; let x=(d.rev||0)+(d.nw||0)+(d.en||0); if(d.q===1) x+=5; else if(d.q===0) x+=2; x+=(d.cq||0)*3+(d.cqp||0)*20+(d.ct||0)*25+(d.cp||0)*5+(d.ex||0)*10+(d.mx||0)*10+(d.lq||0)*2+(d.ls||0)*10; return x; }
 /* Кэш тяжёлых подсчётов: сбрасывается при каждом изменении */
 let MEMO={};
 function memo(key,fn){ return key in MEMO ? MEMO[key] : (MEMO[key]=fn()); }
@@ -344,7 +395,7 @@ function pracDone(m,k){ return !!S.cpp.prac[m.id+':'+k]; }
 function modParts(m){ const pr=PR(m); return [(S.cpp.quiz[m.id]||0)>=80].concat(PK.filter(k=>pr[k[0]]).map(k=>pracDone(m,k[0])), m.tasks.map(t=>!!S.cpp.solved[t.id])); }
 function modDone(m){ return modParts(m).every(Boolean); }
 function modProgress(m){ const p=modParts(m); return Math.round(p.filter(Boolean).length/p.length*100); }
-function nextCpp(){ for(const m of COURSE){ if(!S.cpp.read[m.id]) return {m,what:'урок',go:`openMod('${m.id}')`}; if((S.cpp.quiz[m.id]||0)<80) return {m,what:'тест',go:`startQuiz('${m.id}')`}; const pr=PR(m); for(const k of PK){ if(pr[k[0]]&&!pracDone(m,k[0])) return {m,what:k[2].toLowerCase(),go:`openPrac('${m.id}','${k[0]}')`}; } const t=m.tasks.find(t=>!S.cpp.solved[t.id]); if(t) return {m,t,what:'задача «'+t.t+'»',go:`openTask('${m.id}','${t.id}')`}; } return null; }
+function nextCpp(){ for(const m of COURSE){ if(!S.cpp.read[m.id]) return {m,what:'урок',go:`startLesson('${m.id}')`}; if((S.cpp.quiz[m.id]||0)<80) return {m,what:'тест',go:`startQuiz('${m.id}')`}; const pr=PR(m); for(const k of PK){ if(pr[k[0]]&&!pracDone(m,k[0])) return {m,what:k[2].toLowerCase(),go:`openPrac('${m.id}','${k[0]}')`}; } const t=m.tasks.find(t=>!S.cpp.solved[t.id]); if(t) return {m,t,what:'задача «'+t.t+'»',go:`openTask('${m.id}','${t.id}')`}; } return null; }
 function hl(code){ // простая подсветка C++
   let s=esc(code);
   s=s.replace(/(\/\/[^\n]*)/g,'\u0001$1\u0002');
@@ -359,7 +410,25 @@ function hl(code){ // простая подсветка C++
 }
 let cv={view:'list'}; // list | mod | quiz | task | sandbox
 function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
-function openMod(id){ cv={view:'mod',mid:id}; S.cpp.read[id]=1; save(); window.scrollTo(0,0); render(); }
+function openMod(id){ cv={view:'mod',mid:id}; window.scrollTo(0,0); render(); }
+/* Урок по слайдам: одна мысль на экран, пример можно запустить, мини-вопрос «проверь себя» */
+function LS(m){ return (window.CPP_LESSONS||{})[m.id]||null; }
+function slidesOf(m){ const l=LS(m); if(l) return l.slides; const out=[]; m.theory.forEach(b=>{ if(b[0]==='t'||!out.length) out.push({h:m.title,x:b[0]==='t'?b[1]:'',c:b[0]==='c'?b[1]:''}); else out[out.length-1].c=(out[out.length-1].c?out[out.length-1].c+'\n\n':'')+b[1]; }); return out; }
+function startLesson(id,si){ const m=COURSE.find(x=>x.id===id); cv={view:'lesson',mid:id,si:si||0,n:slidesOf(m).length}; prepSlide(); window.scrollTo(0,0); render(); }
+function prepSlide(){ const m=COURSE.find(x=>x.id===cv.mid), s=slidesOf(m)[cv.si]; cv.run=null; cv.lp=null; cv.lo=s&&s.q?shuffle(s.q[1].map((t,i)=>({t,right:i===0}))):null; }
+function slideGo(d){ cv.si+=d; if(cv.si<0) cv.si=0; if(cv.si>=cv.n){ const first=!S.cpp.read[cv.mid]; S.cpp.read[cv.mid]=1; if(first){ day().ls=(day().ls||0)+1; sfx('goal'); } cv.si=cv.n; commit(); window.scrollTo(0,0); return; } prepSlide(); sfx('flip'); window.scrollTo(0,0); render(); }
+function slidePick(i){ if(cv.lp!=null) return; cv.lp=i; const ok=cv.lo[i].right; if(ok){ day().lq=(day().lq||0)+1; haptic('ok'); } else haptic('bad'); commit(); }
+async function runSlide(){ const m=COURSE.find(x=>x.id===cv.mid), s=slidesOf(m)[cv.si], code=window.cppWrap&&window.cppWrap(s.c); if(!code) return; cv.run={busy:true}; render(); try{ cv.run={r:await compile(code,s.in||'')}; }catch(e){ cv.run={err:e.message}; } render(); }
+function toSandbox(src,inp){ const code=(window.cppWrap&&window.cppWrap(src))||src; S.cpp.code._sandbox=code; save(); cv={view:'sandbox',stdin:inp||'',from:cv.view==='lesson'?{mid:cv.mid,si:cv.si}:null}; window.scrollTo(0,0); render(); }
+function slideToSandbox(){ const m=COURSE.find(x=>x.id===cv.mid); const s=slidesOf(m)[cv.si]; toSandbox(s.c,s.in); }
+/* Шаги темы — для полоски прогресса и кнопки «Продолжить» */
+function modSteps(m){ const pr=PR(m), st=[{k:'les',e:'📖',n:'Урок',ok:!!S.cpp.read[m.id],go:`startLesson('${m.id}')`},{k:'quiz',e:'🧠',n:'Тест',ok:(S.cpp.quiz[m.id]||0)>=80,go:`startQuiz('${m.id}')`}];
+  PK.forEach(k=>{ if(pr[k[0]]) st.push({k:k[0],e:k[1],n:k[2],ok:pracDone(m,k[0]),go:`openPrac('${m.id}','${k[0]}')`}); });
+  m.tasks.forEach((t,i)=>st.push({k:t.id,e:'⌨️',n:'Задача '+(i+1),ok:!!S.cpp.solved[t.id],go:`openTask('${m.id}','${t.id}')`})); return st; }
+function stepsBar(m,curK){ const st=modSteps(m); return `<div class="steps">${st.map(s=>`<span class="stp ${s.ok?'dn':''} ${s.k===curK?'cur':''}" onclick="${s.go}">${s.ok?'✓':s.e} ${esc(s.n)}</span>`).join('')}</div>`; }
+function cheatHtml(m){ const l=LS(m); if(!l) return ''; return `<ul class="cheat">${l.cheat.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`; }
+function errsHtml(m){ const l=LS(m); if(!l||!l.errs) return ''; return l.errs.map(e=>`<div class="err"><code class="bd">✗ ${esc(e[0])}</code><code class="gd">✓ ${esc(e[1])}</code>${esc(e[2])}</div>`).join(''); }
+let OPEN={}; function det(key,sum,body,cls,def){ const o=key in OPEN?OPEN[key]:!!def; return `<details class="${cls||'card'}" ${o?'open':''} ontoggle="OPEN['${key}']=this.open"><summary>${sum}</summary>${body}</details>`; }
 function startQuiz(id){ const m=COURSE.find(x=>x.id===id); cv={view:'quiz',mid:id,items:shuffle(m.quiz.map((_,i)=>({mid:id,qi:i}))),i:0,ok:0,combo:0,wrongRow:0,picked:null}; prepQ(); window.scrollTo(0,0); render(); }
 // Повторение вперемешку: сначала вопросы, где ошибался, потом случайные из пройденных тем
 function startMix(){ const read=COURSE.filter(m=>S.cpp.read[m.id]); if(!read.length){ toast('Сначала открой хотя бы одну тему'); return; }
@@ -459,7 +528,9 @@ function render(){
   if(tg&&inTg){ try{ if(tab==='cpp'&&cv.view!=='list'||tab==='cards'&&cardsView!=='learn'){ tg.BackButton.show(); } else tg.BackButton.hide(); }catch(e){} }
 }
 window.render=render;
-function back(){ if(tab==='cpp'){ if((cv.view==='task'||cv.view==='quiz'||cv.view==='qres'||cv.view==='prac')&&!cv.mix) openMod(cv.mid); else { cv={view:'list'}; render(); } } else if(tab==='cards'){ cardsView='learn'; editDeck=null; render(); } }
+function back(){ if(tab==='cpp'){ if(cv.view==='sandbox'&&cv.from) startLesson(cv.from.mid,cv.from.si); else if((cv.view==='task'||cv.view==='quiz'||cv.view==='qres'||cv.view==='prac'||cv.view==='lesson')&&!cv.mix) openMod(cv.mid); else { cv={view:'list'}; render(); } } else if(tab==='cards'){ cardsView='learn'; editDeck=null; render(); } }
+// Шапка вкладки: название + серия + цель дня (видно с любого экрана)
+function head(title){ const k=today(), lx=learnXp(k), p=Math.min(100,Math.round(lx/S.goal*100)); return `<div class="apphead"><b>${title}</b><span class="chip">🔥 ${streak()}</span><span class="chip" onclick="go('today')">${counted(k)?'🎯 ✓':'🎯'} <span class="mb"><i style="width:${p}%"></i></span> ${lx}/${S.goal}</span></div>`; }
 
 /* --- Главная --- */
 let qShow=false;
@@ -475,6 +546,8 @@ function vToday(){
   h+=`<div class="top"><div class="pill"><b>🔥 ${st}</b><span class="small">дней подряд</span></div><div class="pill" onclick="go('me')"><b>${L.tree.length>2?'🌲':L.tree} ${L.lvl}</b><span class="small">${esc(L.title)}</span></div><div class="pill"><b>❄️ ${S.freezes||0}</b><span class="small">заморозки</span></div></div>`;
   // Что учить
   const due=dueCount(), nc=nextCpp();
+  const cta=due&&!(d.rev>=20&&nc)?{e:'🃏',t:'Повторить карточки',s:due+' ждут · ~'+Math.max(1,Math.round(due*0.15))+' мин',go:"go('cards')"}:nc?{e:nc.m.em,t:'C++: '+nc.m.title,s:'Дальше: '+nc.what,go:`go('cpp','keep');${nc.go}`}:null;
+  if(cta) h+=`<button class="cta" onclick="${cta.go}"><span class="e">${cta.e}</span><span class="sp"><small>▶ Продолжить</small><b>${esc(cta.t)}</b><small>${esc(cta.s)}</small></span><span style="font-size:22px">›</span></button>`;
   h+=`<div class="card"><h3>📖 Учиться сейчас</h3>
   <div class="go" onclick="go('cards')"><div class="ic">🃏</div><div class="sp"><b>Карточки</b><span class="small">${due?due+' ждут: слова, ГОСТ, термины C++':'На сегодня всё повторено ✅'}</span></div>${due?`<span class="badge">${due}</span>`:'<span class="arr">›</span>'}</div>
   <div class="go" onclick="${nc?`go('cpp','keep');${nc.go}`:`go('cpp')`}"><div class="ic g2">💻</div><div class="sp"><b>C++: ${nc?esc(nc.m.title):'курс пройден 🎉'}</b><span class="small">${nc?'Дальше: '+esc(nc.what):'Повторяй вперемешку и пиши код в песочнице'}</span></div><span class="arr">›</span></div>
@@ -491,7 +564,7 @@ function vToday(){
   if(d.q==null) h+=qShow?`<div class="why">${esc(q[1])}</div><div class="btns"><button class="sec" onclick="answerQ(0)">Не знал</button><button class="ok" onclick="answerQ(1)">Знал ✅</button></div>`:`<div class="small" style="margin-top:6px">Сначала ответь в уме, потом проверь себя.</div><div class="btns"><button onclick="qShow=true;render()">Показать ответ</button></div>`;
   else h+=`<div class="why">${esc(q[1])}</div><div class="small" style="margin-top:6px">${d.q===1?'✅ Знал — отлично! +5':'Запомни — этот вопрос есть в колоде «Черчение». +2'}</div>`;
   h+=`</div>`;
-  h+=`<div class="card"><h3>📝 Чему я сегодня научился?</h3><textarea id="jr" style="min-height:70px" placeholder="Одна-две мысли — так знания закрепляются лучше">${esc(S.journal[k]||'')}</textarea><div class="btns"><button class="sec" onclick="saveJournal()">${S.journal[k]?'Обновить':'Сохранить'}</button></div></div>`;
+  h+=det('jr','📝 Чему я сегодня научился?'+(S.journal[k]?' ✓':''),`<textarea id="jr" style="min-height:70px" placeholder="Одна-две мысли — так знания закрепляются лучше">${esc(S.journal[k]||'')}</textarea><div class="btns"><button class="sec" onclick="saveJournal()">${S.journal[k]?'Обновить':'Сохранить'}</button></div>`,'card',!S.journal[k]&&new Date().getHours()>=18);
   return h;
 }
 function answerQ(v){ day().q=v; qShow=false; haptic(v?'ok':''); commit(); }
@@ -502,8 +575,9 @@ function openChest(){ const d=day(); if(d.chest||questsDone(today())<3) return; 
 let cardsView='learn', editDeck=null;
 function vCards(){
   const seg=`<div class="seg">${[['learn','Учить'],['decks','Колоды'],['stats','Статистика']].map(s=>`<button class="${cardsView===s[0]?'on':''}" onclick="cardsView='${s[0]}';editDeck=null;render()">${s[1]}</button>`).join('')}</div>`;
-  if(cardsView==='decks') return seg+vDecks(); if(cardsView==='stats') return seg+vCardStats();
-  if(!queue) buildQueue(); const d=day(); let h=seg;
+  const hd=editDeck?'':head('🃏 Карточки');
+  if(cardsView==='decks') return hd+seg+vDecks(); if(cardsView==='stats') return hd+seg+vCardStats();
+  if(!queue) buildQueue(); const d=day(); let h=hd+seg;
   h+=`<div class="top"><div class="pill"><b>${d.rev||0}</b><span class="small">сегодня</span></div><div class="pill"><b>${d.nw||0}/${S.set.newPerDay}</b><span class="small">новых</span></div><div class="pill"><b>${queue.length}</b><span class="small">осталось</span></div></div>`;
   const id=queue[0], c=id&&cardById(id);
   h+=`<div class="card fade">`;
@@ -566,33 +640,70 @@ function vCardStats(){
 function vCpp(){
   if(!COURSE.length) return `<div class="card">Курс загружается…</div>`;
   const m=COURSE.find(x=>x.id===cv.mid);
-  if(cv.view==='mod') return vMod(m); if(cv.view==='quiz') return vQuiz(); if(cv.view==='qres') return vQres(m); if(cv.view==='task') return vTask(m); if(cv.view==='prac') return vPrac(m); if(cv.view==='sandbox') return vSandbox();
+  if(cv.view==='mod') return vMod(m); if(cv.view==='lesson') return vLesson(m); if(cv.view==='cheats') return vCheats(); if(cv.view==='quiz') return vQuiz(); if(cv.view==='qres') return vQres(m); if(cv.view==='task') return vTask(m); if(cv.view==='prac') return vPrac(m); if(cv.view==='sandbox') return vSandbox();
   const done=COURSE.filter(modDone).length, total=COURSE.reduce((a,m)=>a+m.tasks.length,0), solved=Object.keys(S.cpp.solved).length, nc=nextCpp();
   const parts=COURSE.reduce((a,m)=>a.concat(modParts(m)),[]), pAll=Math.round(parts.filter(Boolean).length/parts.length*100), wrongN=Object.keys(S.cpp.wrong).length;
-  let h=`<div class="card hero fade"><div class="row"><div class="sp"><div class="small">Тренажёр</div><h1>C++ с нуля</h1><div class="small" style="margin-top:6px">${done}/${COURSE.length} тем · ${solved}/${total} задач · курс ${pAll}%</div></div><div style="font-size:52px">💻</div></div><div class="bar"><i style="width:${pAll}%"></i></div>
-  ${nc?`<button class="w" style="background:#fff;color:#3b2fb0;margin-top:6px" onclick="${nc.go}">▶ Продолжить: ${esc(nc.m.title)} — ${esc(nc.what)}</button>`:''}</div>`;
-  h+=`<div class="go" onclick="startMix()"><div class="ic g3">🔀</div><div class="sp"><b>Повторение вперемешку</b><span class="small">${wrongN?'Сначала твои ошибки ('+wrongN+'), потом вопросы из пройденных тем':'8 вопросов из пройденных тем, чтобы не забывалось'} · +10</span></div><span class="arr">›</span></div>`;
-  h+=`<div class="card"><h3>🗺 Путь</h3><div class="small" style="margin-bottom:12px">Каждая тема: теория → тест → собери код → заполни пропуск → найди ошибку → задачи на настоящем компиляторе.</div><div class="trail">`+COURSE.map((m,i)=>{ const dn=modDone(m), cur=nc&&nc.m.id===m.id, p=modProgress(m);
-    return `<div class="node ${dn?'done':''} ${cur?'cur':''}" onclick="openMod('${m.id}')"><div class="c">${m.em}${dn?'<i>✓</i>':''}</div><div class="sp"><div style="font-weight:600">${i+1}. ${esc(m.title)}</div><div class="small">${dn?'Пройдено':cur?'Ты здесь · '+p+'%':p?p+'%':'Не начато'}</div></div></div>`; }).join('')+`</div></div>`;
-  h+=`<div class="go" onclick="cv={view:'sandbox'};render()"><div class="ic g4">🧪</div><div class="sp"><b>Песочница</b><span class="small">Пиши и запускай любой код — например, свою лабораторную</span></div><span class="arr">›</span></div>`;
+  let h=head('💻 C++');
+  h+=`<div class="card hero fade"><div class="row"><div class="sp"><h1>C++ с нуля</h1><div class="small" style="margin-top:4px">${done}/${COURSE.length} тем · ${solved}/${total} задач · ${pAll}%</div></div><div style="font-size:46px">💻</div></div><div class="bar"><i style="width:${pAll}%"></i></div>
+  ${nc?`<button class="w" style="background:#fff;color:#3b2fb0;margin-top:6px;text-align:left" onclick="${nc.go}">▶ ${esc(nc.m.em+' '+nc.m.title)}<br><span style="font-weight:500;font-size:13px;opacity:.75">Дальше: ${esc(nc.what)}</span></button>`:'<div class="small">🎉 Курс пройден! Повторяй вперемешку, чтобы не забыть.</div>'}</div>`;
+  h+=`<div class="tiles"><div class="tile" onclick="startMix()"><span class="e">🔀</span><b>Повторить</b><span>${wrongN?'ошибок: '+wrongN:'8 вопросов'}</span></div><div class="tile" onclick="cv={view:'cheats'};window.scrollTo(0,0);render()"><span class="e">📌</span><b>Шпаргалки</b><span>все темы</span></div><div class="tile" onclick="cv={view:'sandbox'};window.scrollTo(0,0);render()"><span class="e">🧪</span><b>Песочница</b><span>свой код</span></div></div>`;
+  const PARTS=window.CPP_PARTS||[['Темы',COURSE.map(m=>m.id)]]; let num=0;
+  PARTS.forEach(([pn,ids])=>{ const ms=ids.map(id=>COURSE.find(m=>m.id===id)).filter(Boolean); if(!ms.length) return; const pp=Math.round(ms.reduce((a,m)=>a+modProgress(m),0)/ms.length);
+    h+=`<div class="card"><div class="part"><b>${esc(pn)}</b><div class="bar"><i style="width:${pp}%"></i></div><span class="small">${pp}%</span></div><div class="trail">`+ms.map(m=>{ num++; const dn=modDone(m), cur=nc&&nc.m.id===m.id, p=modProgress(m);
+      return `<div class="node ${dn?'done':''} ${cur?'cur':''}" onclick="openMod('${m.id}')"><div class="c">${m.em}${dn?'<i>✓</i>':''}</div><div class="sp"><div style="font-weight:600">${num}. ${esc(m.title)}</div><div class="small">${dn?'Пройдено ✓':cur?'Ты здесь · '+p+'%':p?p+'%':'Не начато'}</div></div></div>`; }).join('')+`</div></div>`; });
   return h;
 }
 function vMod(m){
-  const pr=PR(m), qp=S.cpp.quiz[m.id]; let step=1;
-  let h=`<div class="row" style="margin-bottom:10px"><button class="sec mini" onclick="cv={view:'list'};render()">← Путь</button><span class="sp"></span><span class="small">${m.em} ${COURSE.indexOf(m)+1}/${COURSE.length} · ${modProgress(m)}%</span></div>`;
-  h+=`<div class="card fade"><h2>${m.em} ${esc(m.title)}</h2>${m.theory.map(b=>b[0]==='c'?`<pre>${hl(b[1])}</pre>`:`<p style="margin:8px 0">${esc(b[1])}</p>`).join('')}</div>`;
-  h+=`<div class="small" style="margin:0 4px 8px">Шаги темы — по порядку:</div>`;
-  h+=`<div class="go" onclick="startQuiz('${m.id}')"><div class="ic ${qp>=80?'g2':'g3'}">${qp>=80?'✅':'🧠'}</div><div class="sp"><b>${step++}. Тест (${m.quiz.length} вопросов)</b><span class="small">${qp!=null?'Лучший результат: '+qp+'%'+(qp>=80?'':' — нужно 80%'):'Нужно 80% · +3 за ответ, +20 за сдачу'}</span></div><span class="arr">›</span></div>`;
-  PK.forEach(k=>{ if(!pr[k[0]]) return; const ok=pracDone(m,k[0]); h+=`<div class="go" onclick="openPrac('${m.id}','${k[0]}')"><div class="ic ${ok?'g2':'g4'}">${ok?'✅':k[1]}</div><div class="sp"><b>${step++}. ${k[2]}</b><span class="small">${ok?'Пройдено':'+5 очков'}</span></div><span class="arr">›</span></div>`; });
-  m.tasks.forEach(t=>{ const ok=S.cpp.solved[t.id]; h+=`<div class="go" onclick="openTask('${m.id}','${t.id}')"><div class="ic ${ok?'g2':''}">${ok?'✅':'⌨️'}</div><div class="sp"><b>${step++}. Задача: ${esc(t.t)}</b><span class="small">${ok?'Решена':'+25 очков'}</span></div><span class="arr">›</span></div>`; });
-  h+=`<div class="card"><h3>🗣 Объясни своими словами</h3><div class="small" style="margin-bottom:8px">Что главное ты понял в этой теме? 1–2 предложения, как будто объясняешь другу. ${S.cpp.expl[m.id]?'':'+10'}</div><textarea id="expl" style="min-height:70px" placeholder="Например: цикл for повторяет код, пока условие истинно…">${esc(S.cpp.expl[m.id]||'')}</textarea><div class="btns"><button class="sec" onclick="saveExpl()">${S.cpp.expl[m.id]?'Обновить':'Сохранить'}</button></div></div>`;
-  const ni=COURSE.indexOf(m)+1; if(ni<COURSE.length) h+=`<button class="sec w" style="margin-top:4px" onclick="openMod('${COURSE[ni].id}')">Следующая тема: ${esc(COURSE[ni].title)} →</button>`;
+  const st=modSteps(m), nx=st.find(s=>!s.ok), p=modProgress(m), idx=COURSE.indexOf(m);
+  let h=`<div class="row" style="margin-bottom:10px"><button class="sec mini" onclick="cv={view:'list'};render()">← Все темы</button><span class="sp"></span><span class="small">Тема ${idx+1} из ${COURSE.length}</span></div>`;
+  h+=`<div class="card fade"><div class="row"><div style="font-size:42px">${m.em}</div><div class="sp"><h2 style="margin:0">${esc(m.title)}</h2><div class="small">${slidesOf(m).length} мини-уроков · ${m.quiz.length} вопросов · задач: ${m.tasks.length}</div></div></div><div class="bar ${p===100?'ok':''}"><i style="width:${p}%"></i></div>${stepsBar(m)}
+  ${nx?`<button class="w" style="margin-top:10px" onclick="${nx.go}">▶ ${nx.k==='les'?'Начать урок':'Продолжить: '+esc(nx.n)}</button>`:`<div class="why" style="text-align:center">🏆 Тема пройдена полностью!</div>`}</div>`;
+  h+=det('les'+m.id,'📖 Урок по шагам','<div class="small" style="margin-bottom:8px">Короткие слайды: объяснение, пример (его можно запустить) и вопрос «проверь себя».</div>'+slidesOf(m).map((s,i)=>`<div class="go" style="margin-bottom:6px;padding:10px" onclick="startLesson('${m.id}',${i})"><span class="small" style="width:18px">${i+1}</span><div class="sp"><b style="font-size:14px">${esc(s.h)}</b></div><span class="arr">›</span></div>`).join(''),'card');
+  if(LS(m)) h+=det('ch'+m.id,'📌 Шпаргалка',cheatHtml(m),'card');
+  if(LS(m)&&LS(m).errs) h+=det('er'+m.id,'⚠️ Частые ошибки',errsHtml(m),'card');
+  const qp=S.cpp.quiz[m.id], pr=PR(m);
+  let lst=`<div class="go" onclick="startQuiz('${m.id}')"><div class="ic ${qp>=80?'g2':'g3'}">${qp>=80?'✅':'🧠'}</div><div class="sp"><b>Тест · ${m.quiz.length} вопросов</b><span class="small">${qp!=null?'Лучший: '+qp+'%'+(qp>=80?'':' — нужно 80%'):'Нужно 80% · +20 за сдачу'}</span></div><span class="arr">›</span></div>`;
+  PK.forEach(k=>{ if(!pr[k[0]]) return; const ok=pracDone(m,k[0]); lst+=`<div class="go" onclick="openPrac('${m.id}','${k[0]}')"><div class="ic ${ok?'g2':'g4'}">${ok?'✅':k[1]}</div><div class="sp"><b>${k[2]}</b><span class="small">${ok?'Пройдено':'+5 очков'}</span></div><span class="arr">›</span></div>`; });
+  m.tasks.forEach(t=>{ const ok=S.cpp.solved[t.id]; lst+=`<div class="go" onclick="openTask('${m.id}','${t.id}')"><div class="ic ${ok?'g2':''}">${ok?'✅':'⌨️'}</div><div class="sp"><b>${esc(t.t)}</b><span class="small">${ok?'Решена':'Задача · +25 очков'}</span></div><span class="arr">›</span></div>`; });
+  h+=det('pr'+m.id,'🏋️ Практика и задачи',lst,'card',true);
+  h+=det('ex'+m.id,'🗣 Объясни своими словами'+(S.cpp.expl[m.id]?' ✓':''),`<div class="small" style="margin-bottom:8px">Что главное ты понял? 1–2 предложения, как будто объясняешь другу. ${S.cpp.expl[m.id]?'':'+10'}</div><textarea id="expl" style="min-height:70px" placeholder="Например: цикл for повторяет код, пока условие истинно…">${esc(S.cpp.expl[m.id]||'')}</textarea><div class="btns"><button class="sec" onclick="saveExpl()">${S.cpp.expl[m.id]?'Обновить':'Сохранить'}</button></div>`,'card');
+  const ni=idx+1; if(ni<COURSE.length) h+=`<button class="sec w" style="margin-top:4px" onclick="openMod('${COURSE[ni].id}')">Следующая тема: ${COURSE[ni].em} ${esc(COURSE[ni].title)} →</button>`;
   return h;
 }
+function vLesson(m){
+  const sl=slidesOf(m), n=sl.length;
+  let h=`<div class="row" style="margin-bottom:12px"><button class="sec mini" onclick="openMod('${m.id}')">✕</button><div class="segs">${sl.map((_,i)=>`<i class="${i<=cv.si?'on':''}"></i>`).join('')}</div><span class="small">${Math.min(cv.si+1,n)}/${n}</span></div>`;
+  if(cv.si>=n){ // финал урока
+    const nq=modSteps(m).find(s=>!s.ok&&s.k!=='les');
+    h+=`<div class="card fade" style="text-align:center"><div style="font-size:56px">🎓</div><h2>Урок пройден!</h2><div class="hint">«${esc(m.title)}» — ${n} мини-уроков. Вот главное, чтобы закрепить:</div></div>`;
+    if(LS(m)) h+=`<div class="card"><h3>📌 Шпаргалка</h3>${cheatHtml(m)}</div>`;
+    if(LS(m)&&LS(m).errs) h+=det('er'+m.id,'⚠️ Частые ошибки',errsHtml(m),'card');
+    h+=`<div class="sticky"><button class="w" onclick="${nq?nq.go:`openMod('${m.id}')`}">${nq?'Дальше: '+esc(nq.n)+' →':'К теме →'}</button></div>`;
+    return h;
+  }
+  const s=sl[cv.si], runnable=s.c&&window.cppWrap&&window.cppWrap(s.c);
+  h+=`<div class="card slide fade"><div class="small">${m.em} ${esc(m.title)} · шаг ${cv.si+1}</div><h2 style="margin-top:4px">${esc(s.h)}</h2>${s.x?`<p>${esc(s.x)}</p>`:''}`;
+  if(s.c){ h+=`<pre>${hl(s.c)}</pre>`;
+    h+=`<div class="runbar">${runnable?`<button class="ok" ${cv.run&&cv.run.busy?'disabled':''} onclick="runSlide()">${cv.run&&cv.run.busy?'⏳ Запускаю…':'▶ Запустить'}</button>`:''}<button class="sec" onclick="slideToSandbox()">✏️ Изменить и запустить</button></div>`;
+    if(s.in) h+=`<div class="small" style="margin:-2px 0 6px">Ввод для примера: <code>${esc(s.in).replace(/\n/g,' ⏎ ')}</code></div>`;
+    if(cv.run&&!cv.run.busy){ const r=cv.run.r; h+=cv.run.err?`<div class="res bad">Нет связи с компилятором: ${esc(cv.run.err)}</div>`:r.cfail?`<div class="res bad"><b>Ошибка компиляции</b><pre>${esc(r.err.slice(0,800))}</pre></div>`:`<div class="out"><span class="lb">ВЫВОД ПРОГРАММЫ</span>${esc(r.out||'(пусто)')}</div>`; }
+  }
+  if(s.q&&cv.lo){ h+=`<div class="mq"><div class="small">🤔 Проверь себя</div><div class="qq">${esc(s.q[0])}</div>`+cv.lo.map((o,i)=>{ let c=''; if(cv.lp!=null){ if(o.right) c='right'; else if(i===cv.lp) c='wrong'; } return `<button class="opt ${c}" onclick="slidePick(${i})">${esc(o.t)}</button>`; }).join('');
+    if(cv.lp!=null) h+=`<div class="why">${cv.lo[cv.lp].right?'✅ Верно! +2. ':'❌ Не совсем. '}${esc(s.q[2])}</div>`; h+=`</div>`; }
+  h+=`</div><div class="sticky btns" style="margin-top:0">${cv.si>0?`<button class="sec" style="flex:.4" onclick="slideGo(-1)">←</button>`:''}<button onclick="slideGo(1)">${cv.si+1<n?'Дальше →':'Завершить урок ✓'}</button></div>`;
+  return h;
+}
+function vCheats(){
+  let h=`<div class="row" style="margin-bottom:10px"><button class="sec mini" onclick="cv={view:'list'};render()">← Темы</button><span class="sp"></span><span class="small">📌 Шпаргалки</span></div>`;
+  h+=`<input id="chq" placeholder="🔍 Найти: cin, массив, sort, setw…" autocomplete="off" oninput="filtCheats(this.value)" style="margin-bottom:12px">`;
+  h+=COURSE.filter(LS).map(m=>`<div class="card chc" data-t="${esc((m.title+' '+LS(m).cheat.join(' ')+' '+(LS(m).errs||[]).map(e=>e.join(' ')).join(' ')).toLowerCase())}"><div class="row" style="margin-bottom:8px"><b class="sp">${m.em} ${esc(m.title)}</b><button class="ghost" onclick="openMod('${m.id}')">тема ›</button></div>${cheatHtml(m)}${LS(m).errs?det('ce'+m.id,'⚠️ Частые ошибки',errsHtml(m),'sec'):''}</div>`).join('');
+  return h+`<div id="chnone" class="hint" style="display:none;text-align:center">Ничего не нашлось</div>`;
+}
+function filtCheats(q){ q=q.toLowerCase().trim(); let n=0; document.querySelectorAll('.chc').forEach(el=>{ const ok=!q||el.dataset.t.includes(q); el.style.display=ok?'':'none'; if(ok) n++; }); document.getElementById('chnone').style.display=n?'none':'block'; }
 function vQuiz(){
   const {m,q}=curQ(), n=cv.items.length;
-  let h=`<div class="row" style="margin-bottom:10px"><button class="sec mini" onclick="${cv.mix?"cv={view:'list'};render()":`openMod('${m.id}')`}">✕</button><div class="sp"><div class="bar" style="margin:0"><i style="width:${Math.round(cv.i/n*100)}%"></i></div></div><span class="small">${cv.i+1}/${n}</span></div>`;
-  h+=`<div class="card fade"><div class="small">${cv.mix?'🔀 Повторение · ':''}${m.em} ${esc(m.title)}${cv.combo>=2?' · 🔥 комбо ×'+cv.combo:''}</div><div style="font-size:17px;font-weight:600;margin-top:6px">${esc(q.q)}</div>${q.code?`<pre>${hl(q.code)}</pre>`:''}`;
+  let h=`<div class="row" style="margin-bottom:10px"><button class="sec mini" onclick="${cv.mix?"cv={view:'list'};render()":`openMod('${m.id}')`}">✕</button><div class="sp"><div class="bar" style="margin:0"><i style="width:${Math.round(cv.i/n*100)}%"></i></div></div><span class="small">${cv.i+1}/${n}</span></div>`+(cv.mix?'':stepsBar(m,'quiz'));
+  h+=`<div class="card fade" style="margin-top:8px"><div class="small">${cv.mix?'🔀 Повторение · ':''}${m.em} ${esc(m.title)}${cv.combo>=2?' · 🔥 комбо ×'+cv.combo:''}</div><div style="font-size:17px;font-weight:600;margin-top:6px">${esc(q.q)}</div>${q.code?`<pre>${hl(q.code)}</pre>`:''}`;
   cv.opts.forEach((o,i)=>{ let c=''; if(cv.picked!=null){ if(o.right) c='right'; else if(i===cv.picked) c='wrong'; } h+=`<button class="opt ${c}" onclick="pick(${i})">${esc(o.t)}</button>`; });
   if(cv.picked!=null){ const ok=cv.opts[cv.picked].right; h+=`<div class="why">${ok?'✅ Верно! ':'❌ Неверно. '}${esc(q.w||'')}</div>`;
     if(!ok&&cv.wrongRow>=2) h+=`<div class="why">💡 Две ошибки подряд — загляни в теорию темы «${esc(m.title)}». Этот вопрос вернётся в повторении.</div>`;
@@ -600,12 +711,12 @@ function vQuiz(){
   return h+`</div>`;
 }
 function vQres(m){ const ok=cv.pct>=80;
-  if(cv.mix) return `<div class="card fade" style="text-align:center"><div style="font-size:60px">${ok?'🏆':'💪'}</div><h2>${cv.pct}%</h2><div class="hint">Повторение готово! +10 очков. ${Object.keys(S.cpp.wrong).length?'Вопросы с ошибками вернутся, пока не ответишь верно.':'Ошибок для повторения нет — отлично!'}</div><div class="btns"><button class="sec" onclick="startMix()">Ещё раз</button><button onclick="cv={view:'list'};render()">К пути</button></div></div>`;
+  if(cv.mix) return `<div class="card fade" style="text-align:center"><div style="font-size:60px">${ok?'🏆':'💪'}</div><h2>${cv.pct}%</h2><div class="hint">Повторение готово! +10 очков. ${Object.keys(S.cpp.wrong).length?'Вопросы с ошибками вернутся, пока не ответишь верно.':'Ошибок для повторения нет — отлично!'}</div><div class="btns"><button class="sec" onclick="startMix()">Ещё раз</button><button onclick="cv={view:'list'};render()">К темам</button></div></div>`;
   const nx=nextCpp(); return `<div class="card fade" style="text-align:center"><div style="font-size:60px">${ok?'🏆':'💪'}</div><h2>${cv.pct}%</h2><div class="hint">${ok?'Тест сдан! +20 очков.':'Нужно 80%. Перечитай теорию и попробуй ещё раз — вопросы перемешаются.'}</div>
   <div class="btns"><button class="sec" onclick="startQuiz('${m.id}')">Ещё раз</button><button onclick="${ok&&nx?nx.go:`openMod('${m.id}')`}">${ok&&nx?'Дальше →':'К теории'}</button></div></div>`; }
 function vPrac(m){
   const it=PR(m)[cv.k], k=PK.find(x=>x[0]===cv.k), nx=nextCpp();
-  let h=`<div class="row" style="margin-bottom:10px"><button class="sec mini" onclick="openMod('${m.id}')">← ${esc(m.title)}</button><span class="sp"></span><span class="small">${k[1]} ${k[2]}</span></div><div class="card fade"><h2>${k[1]} ${k[2]}</h2><p style="margin:4px 0 8px">${esc(it.d)}</p>`;
+  let h=`<div class="row" style="margin-bottom:10px"><button class="sec mini" onclick="openMod('${m.id}')">← ${esc(m.title)}</button><span class="sp"></span><span class="small">${k[1]} ${k[2]}</span></div>${stepsBar(m,cv.k)}<div class="card fade" style="margin-top:8px"><h2>${k[1]} ${k[2]}</h2><p style="margin:4px 0 8px">${esc(it.d)}</p>`;
   if(cv.k==='p'){
     h+=`<div class="small">Нажимай строки по порядку. Нажми на строку в ответе, чтобы вернуть её.</div><div class="zone">${cv.ans.map((v,i)=>`<div class="pline ${Array.isArray(cv.res)?(cv.res[i]?'ok':'bad'):cv.done?'ok':''}" onclick="pBack(${i})">${esc(it.L[v])}</div>`).join('')||'<div class="small" style="padding:14px;text-align:center">Сюда соберётся программа</div>'}</div>`;
     h+=cv.pool.map((v,i)=>`<div class="pline" onclick="pTake(${i})">${esc(it.L[v])}</div>`).join('');
@@ -627,13 +738,14 @@ function vPrac(m){
 function editor(code){ return `<textarea id="ed" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" oninput="edInput(this)" onkeydown="edKey(event)">${esc(code)}</textarea><div class="tools">${TOOL.map((t,i)=>`<button onpointerdown="event.preventDefault();ins(${i})">${t==='    '?'⇥':esc(t.trim())}</button>`).join('')}</div>`; }
 function vTask(m){
   const t=m.tasks.find(x=>x.id===cv.tid), code=S.cpp.code[t.id]!=null?S.cpp.code[t.id]:t.s, ok=S.cpp.solved[t.id];
-  let h=`<div class="row" style="margin-bottom:10px"><button class="sec mini" onclick="openMod('${m.id}')">← ${esc(m.title)}</button><span class="sp"></span>${ok?'<span class="small">✅ решена</span>':''}</div>`;
-  h+=`<div class="card fade"><h2>⌨️ ${esc(t.t)}</h2><p style="margin:6px 0">${esc(t.d)}</p><div class="small">Пример: ввод <code>${esc(t.tests[0][0]||'(пусто)').replace(/\n/g,' ⏎ ')}</code> → вывод <code>${esc(t.tests[0][1]).replace(/\n/g,' ⏎ ')}</code></div></div>`;
+  let h=`<div class="row" style="margin-bottom:10px"><button class="sec mini" onclick="openMod('${m.id}')">← ${esc(m.title)}</button><span class="sp"></span>${ok?'<span class="small">✅ решена</span>':''}</div>`+stepsBar(m,t.id);
+  h+=`<div class="card fade" style="margin-top:8px"><h2>⌨️ ${esc(t.t)}</h2><p style="margin:6px 0">${esc(t.d)}</p><div class="small">Пример: ввод <code>${esc(t.tests[0][0]||'(пусто)').replace(/\n/g,' ⏎ ')}</code> → вывод <code>${esc(t.tests[0][1]).replace(/\n/g,' ⏎ ')}</code></div></div>`;
   h+=`<div class="card">${editor(code)}
   <div class="btns"><button class="ok" ${cv.running?'disabled':''} onclick="runTask(true)">${cv.running?'⏳ Компилирую…':'✅ Проверить'}</button><button class="sec" ${cv.running?'disabled':''} onclick="runTask(false)">▶ Запустить</button></div>
   <input id="stdin" style="margin-top:8px" placeholder="Ввод для «Запустить» (необязательно)" value="${esc(cv.stdin||'')}">
   <div class="row" style="margin-top:8px"><button class="ghost" onclick="cv.showHint=!cv.showHint;render()">💡 ${cv.showHint?'Скрыть подсказку':'Подсказка'}</button><span class="sp"></span><button class="ghost" onclick="resetCode()">↺ Заготовка</button></div>
   ${cv.showHint?`<div class="why"><code>${esc(t.h)}</code></div>`:(cv.fails>=2?`<div class="why">🤔 Не получается уже ${cv.fails} раза? Это нормально. Открой подсказку или вернись к упражнениям темы.</div>`:'')}${resView()}</div>`;
+  if(LS(m)) h+=det('tch'+m.id,'📌 Шпаргалка темы',cheatHtml(m),'card');
   return h;
 }
 function resView(){
@@ -645,14 +757,14 @@ function resView(){
 }
 const SANDBOX='#include <iostream>\nusing namespace std;\n\nint main() {\n    cout << "Hello from Rost!" << endl;\n    return 0;\n}';
 function vSandbox(){ const code=S.cpp.code._sandbox!=null?S.cpp.code._sandbox:SANDBOX;
-  return `<div class="row" style="margin-bottom:10px"><button class="sec mini" onclick="cv={view:'list'};render()">← Темы</button><span class="sp"></span><span class="small">🧪 Песочница</span></div>
+  return `<div class="row" style="margin-bottom:10px"><button class="sec mini" onclick="back()">${cv.from?'← К уроку':'← Темы'}</button><span class="sp"></span><span class="small">🧪 Песочница</span></div>
   <div class="card">${editor(code)}<input id="stdin" style="margin-top:8px" placeholder="Ввод программы (stdin)" value="${esc(cv.stdin||'')}"><div class="btns"><button ${cv.running?'disabled':''} onclick="runSandbox()">${cv.running?'⏳ Компилирую…':'▶ Запустить'}</button><button class="sec" onclick="resetCode()">↺ Сброс</button></div>${resView()}</div>`; }
 async function runSandbox(){ const code=S.cpp.code._sandbox!=null?S.cpp.code._sandbox:SANDBOX; cv.stdin=document.getElementById('stdin').value; cv.running=true; cv.res=null; render(); try{ cv.res={mode:'run',r:await compile(code,cv.stdin)}; }catch(e){ cv.res={mode:'neterr',msg:e.message}; } cv.running=false; render(); }
 
 /* --- Профиль --- */
 function vMe(){
   const x=xpTotal(), L=level(x), s=stats(), got=achieved().map(a=>a.id), p=Math.round((x-L.from)/(L.to-L.from)*100), nextT=TREE.find(t=>t[0]>L.lvl);
-  let h=`<div class="card hero fade" style="text-align:center"><div class="tree">${L.tree}</div><h2 style="margin:6px 0 0">${esc(L.title)}</h2><div class="small">Уровень ${L.lvl} · ${x} очков</div><div class="bar"><i style="width:${p}%"></i></div><div class="small">${L.to-x} до уровня ${L.lvl+1}${nextT?' · на уровне '+nextT[0]+' вырастет '+nextT[1]:''}</div></div>`;
+  let h=head('🌳 Профиль')+`<div class="card hero fade" style="text-align:center"><div class="tree">${L.tree}</div><h2 style="margin:6px 0 0">${esc(L.title)}</h2><div class="small">Уровень ${L.lvl} · ${x} очков</div><div class="bar"><i style="width:${p}%"></i></div><div class="small">${L.to-x} до уровня ${L.lvl+1}${nextT?' · на уровне '+nextT[0]+' вырастет '+nextT[1]:''}</div></div>`;
   h+=`<div class="top"><div class="pill"><b>🔥 ${s.streak}</b><span class="small">серия</span></div><div class="pill"><b>🏆 ${s.best}</b><span class="small">рекорд</span></div><div class="pill"><b>❄️ ${S.freezes||0}</b><span class="small">заморозки</span></div></div>`;
   h+=`<div class="top"><div class="pill"><b>${s.learned}</b><span class="small">карточек выучено</span></div><div class="pill"><b>${s.solved}</b><span class="small">задач C++</span></div><div class="pill"><b>${s.mods}/${COURSE.length}</b><span class="small">тем C++</span></div></div>`;
   const t=today(); let cells=''; const k0=addDays(t,-((new Date().getDay()+6)%7)-7*15);
@@ -660,15 +772,16 @@ function vMe(){
   h+=`<div class="card"><h3>📅 Календарь занятий</h3><div class="heat">${cells}</div><div class="small" style="margin-top:6px">Ярче — больше занимался. Синий — день спасён заморозкой.</div></div>`;
   const wk=[0,0]; for(let i=0;i<14;i++){ const kk=addDays(t,-i); if(S.days[kk]) wk[i<7?0:1]+=learnXp(kk); }
   h+=`<div class="card"><div class="row"><div class="sp"><h3 style="margin:0">📈 За 7 дней: ${wk[0]} очков знаний</h3></div><div class="small">${wk[1]?(wk[0]>=wk[1]?'▲ +':'▼ ')+Math.round((wk[0]-wk[1])/wk[1]*100)+'%':''}</div></div></div>`;
-  h+=`<div class="card"><h3>🎨 Оформление</h3><div class="themes">${THEMES.map(t=>`<button class="${(S.set.theme||'night')===t[0]?'on':''}" style="background:${t[2]}" onclick="S.set.theme='${t[0]}';applyTheme();sfx('tap');commit()">${t[1]}</button>`).join('')}</div>
-  <div class="row" style="margin-top:14px"><span class="sp">🔔 Звуки</span><label class="switch"><input type="checkbox" ${S.set.sfx?'checked':''} onchange="S.set.sfx=this.checked;save();if(this.checked)sfx('ok')"><span></span></label></div></div>`;
-  h+=`<div class="card"><h3>🎯 Цель дня</h3><div class="goalset">${GOALS.map(g=>`<button class="${S.goal===g[0]?'on':''}" onclick="S.goal=${g[0]};commit()"><b>${g[0]}</b>${g[1]}<br><span style="opacity:.8">${g[2]}</span></button>`).join('')}</div></div>`;
-  h+=`<div class="card"><h3>Достижения ${got.length}/${ACHS.length}</h3><div class="achs">${ACHS.map(a=>`<div class="ach ${got.includes(a[0])?'':'off'}"><span class="e">${a[1]}</span>${a[2]}</div>`).join('')}</div></div>`;
+  h+=det('ach','🏅 Достижения '+got.length+'/'+ACHS.length,`<div class="achs">${ACHS.map(a=>`<div class="ach ${got.includes(a[0])?'':'off'}"><span class="e">${a[1]}</span>${a[2]}</div>`).join('')}</div>`,'card',true);
   const jk=Object.keys(S.journal).sort().reverse().slice(0,15);
   if(jk.length) h+=`<div class="card"><h3>📝 Чему я научился</h3>${jk.map(k=>`<div class="entry"><div class="small">${fmtDate(k)}</div>${esc(S.journal[k])}</div>`).join('')}</div>`;
+  h+=`<div class="small" style="margin:14px 6px 8px;font-weight:600;text-transform:uppercase;letter-spacing:.5px">⚙️ Настройки</div>`;
+  h+=det('set_look','🎨 Оформление и звук',`<div class="themes">${THEMES.map(t=>`<button class="${(S.set.theme||'night')===t[0]?'on':''}" style="background:${t[2]}" onclick="S.set.theme='${t[0]}';applyTheme();sfx('tap');commit()">${t[1]}</button>`).join('')}</div>
+  <div class="row" style="margin-top:14px"><span class="sp">🔔 Звуки</span><label class="switch"><input type="checkbox" ${S.set.sfx?'checked':''} onchange="S.set.sfx=this.checked;save();if(this.checked)sfx('ok')"><span></span></label></div>`);
+  h+=det('set_goal','🎯 Цель дня: '+S.goal+' очков',`<div class="goalset">${GOALS.map(g=>`<button class="${S.goal===g[0]?'on':''}" onclick="S.goal=${g[0]};commit()"><b>${g[0]}</b>${g[1]}<br><span style="opacity:.8">${g[2]}</span></button>`).join('')}</div>`);
   const st=Sync.tok?(Sync.state==='ok'?'✅ Синхронизировано '+new Date(Sync.at).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}):Sync.state==='busy'?'⏳ Синхронизация…':Sync.state==='err'?'⚠️ '+esc(Sync.err):'…'):'⚪ Не подключено';
-  h+=`<div class="card"><h3>☁️ Общее хранилище</h3><div class="small" style="margin-bottom:8px">Один прогресс в Telegram и в приложении. ${st}</div>`+(Sync.tok?`<div class="btns"><button class="sec" onclick="syncNow()">Синхронизировать</button><button class="sec" onclick="unlink()">Отключить</button></div>`:`<input id="tok" placeholder="Вставь ключ github_pat_…" autocomplete="off"><div class="btns"><button onclick="link()">Подключить</button></div>`)+`</div>`;
-  h+=`<div class="card"><h3>💾 Резервная копия</h3><div class="btns"><button class="sec" onclick="backup()">Скопировать</button><button class="sec" onclick="document.getElementById('rs').style.display='block'">Восстановить</button></div><div id="rs" style="display:none;margin-top:8px"><textarea id="rsTx" placeholder="Вставь сюда копию"></textarea><div class="btns"><button onclick="restore()">Восстановить из копии</button></div></div></div>`;
+  h+=det('set_sync','☁️ Общее хранилище '+(Sync.tok&&Sync.state==='ok'?'✅':''),`<div class="small" style="margin-bottom:8px">Один прогресс в Telegram и в приложении. ${st}</div>`+(Sync.tok?`<div class="btns"><button class="sec" onclick="syncNow()">Синхронизировать</button><button class="sec" onclick="unlink()">Отключить</button></div>`:`<input id="tok" placeholder="Вставь ключ github_pat_…" autocomplete="off"><div class="btns"><button onclick="link()">Подключить</button></div>`));
+  h+=det('set_bk','💾 Резервная копия',`<div class="btns"><button class="sec" onclick="backup()">Скопировать</button><button class="sec" onclick="document.getElementById('rs').style.display='block'">Восстановить</button></div><div id="rs" style="display:none;margin-top:8px"><textarea id="rsTx" placeholder="Вставь сюда копию"></textarea><div class="btns"><button onclick="restore()">Восстановить из копии</button></div></div>`);
   if(!inTg&&!standalone) h=`<div class="card row"><span class="sp">📲 ${installEv?'Установить «Рост» на телефон':'В Chrome: ⋮ → «Установить приложение»'}</span>${installEv?'<button class="mini" onclick="install()">Установить</button>':''}</div>`+h;
   return h+`<div class="small" style="text-align:center;margin-bottom:10px">Рост ${VERSION} · ${inTg?'Telegram':standalone?'приложение':'браузер'}</div>`;
 }
