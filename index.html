@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Рост — саморазвитие</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#17212b">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 :root{
@@ -81,7 +85,14 @@ nav a.on{color:var(--acc)}
 "use strict";
 const tg = window.Telegram && window.Telegram.WebApp;
 if (tg) { try { tg.ready(); tg.expand(); } catch (e) {} }
-const cloud = (tg && tg.CloudStorage && tg.isVersionAtLeast && tg.isVersionAtLeast('6.9')) ? tg.CloudStorage : null;
+const inTg = !!(tg && tg.initData);
+const cloud = (inTg && tg.CloudStorage && tg.isVersionAtLeast && tg.isVersionAtLeast('6.9')) ? tg.CloudStorage : null;
+const canConfirm = inTg && tg.isVersionAtLeast && tg.isVersionAtLeast('6.2');
+const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+function ask(text, f){ if(canConfirm) tg.showConfirm(text, ok=>{ if(ok) f(); }); else if(confirm(text)) f(); }
+let installEv = null;
+window.addEventListener('beforeinstallprompt', e=>{ e.preventDefault(); installEv=e; if(typeof render==='function' && tab==='me') render(); });
+if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
 function haptic(t){ try{ tg && tg.HapticFeedback && (t==='ok'?tg.HapticFeedback.notificationOccurred('success'):tg.HapticFeedback.impactOccurred('light')); }catch(e){} }
 
 /* ---------- Данные ---------- */
@@ -241,6 +252,7 @@ function vToday(){
   let h=`<div class="card"><h2>${hi} 👋</h2><div class="hint">${fmtDate(today())}</div>
   <div class="bar ${n>=need?'ok':''}"><i style="width:${tot?Math.round(n/tot*100):0}%"></i></div>
   <div class="small">${n} из ${tot} · ${n>=need?'день засчитан, серия 🔥 продолжается!':'отметь ещё '+(need-n)+', чтобы засчитать день'}</div></div>`;
+  if(installEv && !inTg && !standalone) h=`<div class="card row"><span class="sp">📲 Поставить «Рост» на телефон как приложение</span><button onclick="install()">Установить</button></div>`+h;
   h+=topPills();
   h+=`<div class="card"><h3>Привычки</h3>`+S.habits.map(x=>{ const on=!!d.h[x.id], st=habitStreak(x.id);
     return `<div class="habit ${on?'done':''}" onclick="toggleHabit('${x.id}')"><span class="em">${esc(x.em)}</span>
@@ -315,7 +327,7 @@ function vMoney(){
 }
 function addGoal(){ const n=document.getElementById('gName').value.trim(), t=parseFloat(document.getElementById('gT').value); if(!n||!(t>0)) return; S.goals.push({name:n,target:t,saved:0,log:[]}); commit(); }
 function addMoney(i,sign){ const v=parseFloat(document.getElementById('g'+i).value); if(!(v>0)) return; const g=S.goals[i]; const was=g.saved>=g.target; g.saved=Math.max(0,g.saved+sign*v); g.log.push([today(),sign*v]); if(sign>0) setAuto('money',true); if(!was&&g.saved>=g.target) toast('🎉 Цель «'+g.name+'» достигнута!'); haptic(); commit(); }
-function delGoal(i){ const f=()=>{ S.goals.splice(i,1); commit(); }; if(tg&&tg.showConfirm) tg.showConfirm('Удалить цель «'+S.goals[i].name+'»?',ok=>{ if(ok) f(); }); else if(confirm('Удалить цель?')) f(); }
+function delGoal(i){ ask('Удалить цель «'+S.goals[i].name+'»?', ()=>{ S.goals.splice(i,1); commit(); }); }
 
 /* Дневник */
 let mood=null;
@@ -347,11 +359,13 @@ function vMe(){
   h+=`<div class="card"><h3>💾 Резервная копия</h3><div class="small">Прогресс и так хранится в облаке Telegram. Здесь можно сохранить копию на всякий случай.</div>
   <div class="btns"><button class="sec" onclick="backup()">Скопировать</button><button class="sec" onclick="document.getElementById('rs').style.display='block'">Восстановить</button></div>
   <div id="rs" style="display:none;margin-top:8px"><textarea id="rsTx" placeholder="Вставь сюда копию"></textarea><div class="btns"><button onclick="restore()">Восстановить из копии</button></div></div>
-  <div class="small" style="margin-top:8px">${cloud?'☁️ Облако Telegram подключено':'⚠️ Открыто не из Telegram — прогресс хранится только в этом браузере'}</div></div>`;
+  <div class="small" style="margin-top:8px">${cloud?'☁️ Облако Telegram подключено':'📱 Прогресс хранится на этом телефоне. Раз в неделю нажимай «Скопировать» и сохраняй копию в «Избранное» Telegram.'}</div></div>`;
+  if(!inTg && !standalone) h = `<div class="card"><h3>📲 Установить как приложение</h3>${installEv?`<button class="w" onclick="install()">Установить «Рост» на телефон</button>`:`<div class="small">В Chrome нажми ⋮ (три точки справа сверху) → «Установить приложение» или «Добавить на гл. экран».</div>`}</div>` + h;
   return h;
 }
 function addHabit(){ const nm=document.getElementById('hNm').value.trim(); if(!nm) return; const em=document.getElementById('hEm').value.trim()||'✨'; const xp=Math.max(1,Math.min(50,parseInt(document.getElementById('hXp').value,10)||10)); S.habits.push({id:'h'+Date.now(),em,name:nm,xp}); commit(); }
-function delHabit(i){ const f=()=>{ S.habits.splice(i,1); commit(); }; if(tg&&tg.showConfirm) tg.showConfirm('Убрать привычку «'+S.habits[i].name+'»? Очки за прошлые дни останутся.',ok=>{ if(ok) f(); }); else if(confirm('Убрать привычку?')) f(); }
+function delHabit(i){ ask('Убрать привычку «'+S.habits[i].name+'»? Очки за прошлые дни останутся.', ()=>{ S.habits.splice(i,1); commit(); }); }
+function install(){ if(!installEv) return; installEv.prompt(); installEv.userChoice.then(()=>{ installEv=null; render(); }); }
 function backup(){ const s=JSON.stringify(S); const done=()=>toast('Копия скопирована — сохрани её, например, в «Избранное»'); if(navigator.clipboard) navigator.clipboard.writeText(s).then(done,()=>{ document.getElementById('rs').style.display='block'; document.getElementById('rsTx').value=s; toast('Скопируй текст из поля'); }); }
 function restore(){ try{ const o=JSON.parse(document.getElementById('rsTx').value); if(!o||!o.days||!o.habits) throw 0; S=Object.assign(defState(),o); queue=null; toast('Восстановлено ✅'); commit(); }catch(e){ toast('Это не похоже на копию 🤔'); } }
 
