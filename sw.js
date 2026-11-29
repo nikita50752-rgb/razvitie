@@ -1,7 +1,7 @@
-// Офлайн-режим: приложение открывается без интернета.
+// Офлайн и быстрый запуск: сразу отдаём из кэша, а свежую версию тихо скачиваем в фоне.
 // При изменении файлов увеличить номер версии.
-const CACHE = 'rost-v3';
-const FILES = ['./', './index.html', './words.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+const CACHE = 'rost-v4';
+const FILES = ['./', './index.html', './words.js', './cpp.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
@@ -9,12 +9,13 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
-// Сначала сеть (чтобы приходили обновления), без сети — из кэша.
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
-  e.respondWith(
-    fetch(req).then(r => { const copy = r.clone(); caches.open(CACHE).then(c => c.put(req, copy)); return r; })
-      .catch(() => caches.match(req, {ignoreSearch: true}).then(r => r || caches.match('./index.html')))
-  );
+  e.respondWith(caches.open(CACHE).then(async c => {
+    const cached = await c.match(req, {ignoreSearch: true});
+    const net = fetch(req).then(r => { if (r.ok) c.put(req, r.clone()); return r; }).catch(() => null);
+    if (cached) { e.waitUntil(net); return cached; }
+    return (await net) || c.match('./index.html');
+  }));
 });
