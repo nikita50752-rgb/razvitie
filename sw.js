@@ -1,6 +1,6 @@
-// Офлайн и быстрый запуск: сразу отдаём из кэша, а свежую версию тихо скачиваем в фоне.
+﻿// Офлайн и быстрый запуск: сразу отдаём из кэша, а свежую версию тихо скачиваем в фоне.
 // При изменении файлов увеличить номер версии.
-const CACHE = 'rost-v4';
+const CACHE = 'rost-v5';
 const FILES = ['./', './index.html', './words.js', './cpp.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {

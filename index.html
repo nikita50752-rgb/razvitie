@@ -21,7 +21,33 @@ window.TG_READY = new Promise(function(res){
 <script src="words.js" defer></script>
 <script src="cpp.js" defer></script>
 <style>
-:root{--bg:#0b1020;--card:#141a2e;--card2:#1b2340;--line:#232c4d;--tx:#eef1ff;--hint:#8b93b8;--acc:#7c5cff;--acc2:#4cc9f0;--ok:#22c55e;--bad:#ef4444;--warn:#f59e0b;--ice:#60a5fa;--grad:linear-gradient(135deg,#7c5cff 0%,#4cc9f0 100%)}
+:root{--bg:#0b1020;--card:#141a2e;--card2:#1b2340;--line:#232c4d;--tx:#eef1ff;--hint:#8b93b8;--acc:#7c5cff;--acc2:#4cc9f0;--ok:#22c55e;--bad:#ef4444;--warn:#f59e0b;--ice:#60a5fa;--grad:linear-gradient(135deg,#7c5cff 0%,#4cc9f0 100%);--navbg:rgba(11,16,32,.92);--glow:rgba(76,201,240,.55)}
+html[data-theme=light]{--bg:#f3f5fb;--card:#ffffff;--card2:#eef1f8;--line:#e2e6f0;--tx:#161b2e;--hint:#68708c;--navbg:rgba(255,255,255,.92)}
+html[data-theme=ocean]{--bg:#06141c;--card:#0d2230;--card2:#123041;--line:#1a3d52;--acc:#0ea5e9;--acc2:#2dd4bf;--grad:linear-gradient(135deg,#0ea5e9,#2dd4bf);--navbg:rgba(6,20,28,.92);--glow:rgba(45,212,191,.55)}
+html[data-theme=forest]{--bg:#08130d;--card:#102018;--card2:#162c21;--line:#1f3b2c;--acc:#16a34a;--acc2:#a3e635;--grad:linear-gradient(135deg,#16a34a,#a3e635);--navbg:rgba(8,19,13,.92);--glow:rgba(163,230,53,.5)}
+html[data-theme=sunset]{--bg:#150b10;--card:#22121a;--card2:#2e1823;--line:#3d2030;--acc:#f97316;--acc2:#ec4899;--grad:linear-gradient(135deg,#f97316,#ec4899);--navbg:rgba(21,11,16,.92);--glow:rgba(236,72,153,.5)}
+html[data-theme=light] .hero .ring>div{background:rgba(255,255,255,.25)}
+html[data-theme=light] pre,html[data-theme=light] #ed{background:#151a2d}
+.trail{padding:6px 0 4px}
+.node{display:flex;align-items:center;gap:14px;margin-bottom:14px;cursor:pointer;transition:transform .1s}
+.node:active{transform:scale(.97)}
+.node .c{width:62px;height:62px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:27px;background:var(--card2);border:3px solid var(--line);flex:none;position:relative}
+.node.done .c{background:var(--grad);border-color:transparent;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.node.cur .c{border-color:var(--acc2);animation:pulse 1.8s infinite}
+.node .c i{position:absolute;bottom:-4px;right:-4px;font-style:normal;font-size:13px;background:var(--ok);color:#fff;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;border:2px solid var(--card)}
+.node:nth-child(4n+2){padding-left:36px}.node:nth-child(4n+3){padding-left:72px}.node:nth-child(4n+4){padding-left:36px}
+@keyframes pulse{0%{box-shadow:0 0 0 0 var(--glow)}70%{box-shadow:0 0 0 14px rgba(0,0,0,0)}100%{box-shadow:0 0 0 0 rgba(0,0,0,0)}}
+.pline{font-family:ui-monospace,Menlo,Consolas,"Roboto Mono",monospace;font-size:13px;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:9px 10px;margin-top:6px;white-space:pre;overflow-x:auto;cursor:pointer;overflow-wrap:normal}
+.pline.ok{border-color:var(--ok);background:rgba(34,197,94,.12)}.pline.bad{border-color:var(--bad);background:rgba(239,68,68,.12)}
+.zone{min-height:54px;border:2px dashed var(--line);border-radius:14px;padding:4px 6px 8px;margin:8px 0}
+.cline{display:flex;gap:10px;font-family:ui-monospace,Menlo,Consolas,"Roboto Mono",monospace;font-size:13px;padding:7px 8px;border-radius:8px;cursor:pointer;white-space:pre;overflow-x:auto;overflow-wrap:normal}
+.cline .n{color:var(--hint);width:16px;text-align:right;flex:none}
+.cline.sel{background:rgba(239,68,68,.2)}.cline.fixed{background:rgba(34,197,94,.2)}
+.themes{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.themes button{height:54px;border-radius:14px;padding:0;font-size:11px;border:2px solid transparent;color:#fff;display:flex;align-items:flex-end;justify-content:center;padding-bottom:5px}
+.themes button.on{border-color:var(--tx)}
+.typed{margin-top:10px;font-size:15px;text-align:center}
+.lvlpill{display:inline-block;background:var(--card2);border-radius:10px;padding:3px 9px;font-size:12px;margin-top:4px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{background:var(--bg)}
 body{margin:0;font:15px/1.45 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;color:var(--tx);padding-bottom:86px;overflow-wrap:anywhere;-webkit-font-smoothing:antialiased}
@@ -121,10 +147,10 @@ pre{background:#0a0e1c;border:1px solid var(--line);border-radius:14px;padding:1
 .res.bad{background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.45)}
 .res pre{margin:6px 0 0;padding:8px;font-size:12px}
 .entry{border-top:1px solid var(--line);padding:9px 0}
-nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:rgba(11,16,32,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:7px 6px calc(7px + env(safe-area-inset-bottom));z-index:5}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--navbg);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:7px 6px calc(7px + env(safe-area-inset-bottom));z-index:5}
 nav a{flex:1;text-align:center;font-size:11px;color:var(--hint);cursor:pointer;position:relative;padding:3px 0;border-radius:14px}
 nav a span{display:block;font-size:22px;line-height:1.2}
-nav a.on{color:#fff;background:var(--card2)}
+nav a.on{color:var(--tx);background:var(--card2)}
 nav a em{position:absolute;top:-3px;left:56%;background:var(--bad);color:#fff;font-style:normal;font-size:10px;border-radius:9px;padding:0 5px;min-width:17px;font-weight:700}
 #toast{position:fixed;left:50%;top:14px;transform:translateX(-50%) translateY(-150px);background:var(--grad);color:#fff;padding:12px 18px;border-radius:16px;font-weight:600;transition:transform .35s;z-index:9;max-width:92%;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.45)}
 #toast.show{transform:translateX(-50%) translateY(0)}
@@ -145,10 +171,17 @@ nav a em{position:absolute;top:-3px;left:56%;background:var(--bad);color:#fff;fo
 <div id="toast"></div>
 <script>
 "use strict";
-const VERSION='3.0';
+const VERSION='4.0';
 let tg=null, inTg=false, cloud=null, canConfirm=false;
 const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone===true;
-function haptic(t){ try{ if(inTg&&tg.HapticFeedback){ t==='ok'?tg.HapticFeedback.notificationOccurred('success'):t==='bad'?tg.HapticFeedback.notificationOccurred('error'):tg.HapticFeedback.impactOccurred('light'); } else if(navigator.vibrate) navigator.vibrate(t==='ok'?[25,40,25]:t==='bad'?[60]:12); }catch(e){} }
+/* Звуки: синтезируем на лету, без файлов */
+let AC=null;
+function sfx(type){ if(!S.set||!S.set.sfx) return; try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==='suspended') AC.resume(); const now=AC.currentTime;
+  const seq={ok:[[660,0,.09],[990,.08,.16]],bad:[[196,0,.12],[165,.11,.2]],tap:[[600,0,.04]],flip:[[480,0,.05],[720,.04,.06]],lvl:[[523,0,.12],[659,.11,.12],[784,.22,.12],[1047,.33,.32]],chest:[[392,0,.09],[523,.08,.09],[659,.16,.09],[784,.24,.09],[1047,.32,.3]],goal:[[587,0,.1],[740,.1,.1],[880,.2,.28]]}[type]||[];
+  seq.forEach(([f,t,d])=>{ const o=AC.createOscillator(), g=AC.createGain(); o.type=type==='bad'?'triangle':'sine'; o.frequency.setValueAtTime(f,now+t); g.gain.setValueAtTime(0.0001,now+t); g.gain.exponentialRampToValueAtTime(type==='bad'?0.12:0.16,now+t+0.012); g.gain.exponentialRampToValueAtTime(0.0001,now+t+d); o.connect(g); g.connect(AC.destination); o.start(now+t); o.stop(now+t+d+0.03); }); }catch(e){} }
+function applyTheme(){ const t=(S.set&&S.set.theme)||'night'; document.documentElement.dataset.theme=t; const m=document.querySelector('meta[name=theme-color]'); if(m) m.content=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()||'#0b1020'; try{ if(inTg){ tg.setHeaderColor&&tg.setHeaderColor(m.content); tg.setBackgroundColor&&tg.setBackgroundColor(m.content); } }catch(e){} }
+const THEMES=[['night','Ночь','linear-gradient(135deg,#7c5cff,#4cc9f0)'],['light','Светлая','linear-gradient(135deg,#e2e8f0,#a5b4fc)'],['ocean','Океан','linear-gradient(135deg,#0ea5e9,#2dd4bf)'],['forest','Лес','linear-gradient(135deg,#16a34a,#a3e635)'],['sunset','Закат','linear-gradient(135deg,#f97316,#ec4899)']];
+function haptic(t){ if(t==='ok') sfx('ok'); else if(t==='bad') sfx('bad'); try{ if(inTg&&tg.HapticFeedback){ t==='ok'?tg.HapticFeedback.notificationOccurred('success'):t==='bad'?tg.HapticFeedback.notificationOccurred('error'):tg.HapticFeedback.impactOccurred('light'); } else if(navigator.vibrate) navigator.vibrate(t==='ok'?[25,40,25]:t==='bad'?[60]:12); }catch(e){} }
 function ask(text,f){ if(canConfirm) tg.showConfirm(text,ok=>{ if(ok) f(); }); else if(confirm(text)) f(); }
 let installEv=null;
 window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); installEv=e; if(window.render) render(); });
@@ -163,13 +196,13 @@ const REPO='nikita50752-rgb/razvitie-data', FILE='data.json';
 let BUILTIN=[], COURSE=[];
 function initContent(){
   COURSE=window.CPP_COURSE||[];
-  BUILTIN=(window.ROST_DECKS||[]).map(d=>{ const seen={}, cards=[]; d.words.trim().split('\n').forEach(l=>{ const p=l.split('|'); if(p.length<2) return; const f=p[0].trim(), b=p.slice(1).join('|').trim(), id=d.id+':'+f; if(f&&b&&!seen[id]){ seen[id]=1; cards.push({id,f,b,en:true}); } }); return {id:d.id,name:d.name,em:d.em,cards}; });
+  BUILTIN=(window.ROST_DECKS||[]).map(d=>{ const seen={}, cards=[]; d.words.trim().split('\n').forEach(l=>{ const p=l.split('|'); if(p.length<2) return; const f=p[0].trim(), b=p.slice(1).join('|').trim(), id=d.id+':'+f; if(f&&b&&!seen[id]){ seen[id]=1; cards.push({id,f,b,en:true}); } }); return {id:d.id,name:d.name,em:d.em,core:!!d.core,cards}; });
   BUILTIN.push({id:'gost',name:'Черчение (ГОСТ)',em:'📐',cards:QUESTIONS.map((q,i)=>({id:'gost:'+i,f:q[0],b:q[1],en:false}))});
   BUILTIN.push({id:'cppt',name:'C++: термины',em:'💻',cards:[['cout','вывод на экран (поток вывода)'],['cin','ввод с клавиатуры (поток ввода)'],['int','целое число'],['double','дробное число'],['bool','логический тип: true / false'],['char','один символ'],['string','строка'],['%','остаток от деления'],['==','сравнение «равно»'],['!=','сравнение «не равно»'],['&&','логическое И'],['||','логическое ИЛИ'],['++i / i++','увеличить на 1 (до / после использования)'],['for (int i = 0; i < n; i++)','цикл n раз'],['while (условие)','цикл, пока условие истинно'],['break','выйти из цикла'],['continue','перейти к следующему шагу цикла'],['void','функция ничего не возвращает'],['return','вернуть значение из функции'],['int &x','параметр по ссылке'],['int *p','указатель на int'],['&x','адрес переменной x'],['*p','значение по адресу p'],['new / delete[]','выделить / освободить динамическую память'],['int a[10]','массив из 10 целых'],['a[i][j]','элемент матрицы: строка i, столбец j'],['vector<int> v','динамический массив'],['v.push_back(x)','добавить в конец вектора'],['sort(v.begin(), v.end())','отсортировать по возрастанию'],['struct','составной тип из нескольких полей'],['p->x','поле структуры через указатель'],['#include <cmath>','математика: sin, sqrt, pow'],['setprecision(n)','n знаков (с fixed — после запятой)'],['x & 1','проверка нечётности'],['1 << k','число с одним k-м битом'],['getline(cin, s)','считать строку целиком']].map((c,i)=>({id:'cppt:'+i,f:c[0],b:c[1],en:false}))});
 }
 
 /* ================= Состояние ================= */
-function defState(){ return {v:3, ts:0, goal:60, days:{}, srs:{}, decksOn:['a1','tech','gost','cppt'], custom:[], del:[], journal:{}, freezes:1, cpp:{quiz:{},solved:{},code:{},read:{}}, set:{newPerDay:10,dir:'fwd',sound:true}, seen:{lvl:1,ach:[],init:0,fr:''}, habits:[], goals:[], diary:{}}; }
+function defState(){ return {v:4, ts:0, goal:60, days:{}, srs:{}, decksOn:['core','phrases','tech','cppt','gost'], custom:[], del:[], journal:{}, freezes:1, cpp:{quiz:{},solved:{},code:{},read:{},prac:{},expl:{},wrong:{}}, set:{newPerDay:10,dir:'fwd',sound:true,sfx:true,theme:'night',learnFirst:true,typing:false}, seen:{lvl:1,ach:[],init:0,fr:''}, habits:[], goals:[], diary:{}}; }
 let S=defState();
 function dkey(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function today(){ return dkey(new Date()); }
@@ -181,19 +214,21 @@ function fmtDate(k){ const [y,m,d]=k.split('-').map(Number); return new Date(y,m
 function migrate(o){
   const s=Object.assign(defState(),o); const D=defState();
   s.set=Object.assign(D.set,o.set||{}); s.seen=Object.assign(D.seen,o.seen||{}); s.cpp=Object.assign(D.cpp,o.cpp||{});
-  ['quiz','solved','code','read'].forEach(k=>{ if(!s.cpp[k]) s.cpp[k]={}; });
+  ['quiz','solved','code','read','prac','expl','wrong'].forEach(k=>{ if(!s.cpp[k]) s.cpp[k]={}; });
   if(!s.srs) s.srs={}; if(!s.del) s.del=[]; if(!s.custom) s.custom=[]; if(!s.journal) s.journal={}; if(!s.goal) s.goal=60;
-  if(!s.decksOn) s.decksOn=D.decksOn;
-  if((o.v||1)<3){ if(!s.decksOn.includes('cppt')) s.decksOn.push('cppt'); s.v=3; }
+  if(!s.decksOn) s.decksOn=D.decksOn.slice();
+  if((o.v||1)<3){ if(!s.decksOn.includes('cppt')) s.decksOn.push('cppt'); }
+  if((o.v||1)<4){ s.decksOn=['core','phrases'].concat(s.decksOn.filter(x=>x!=='a1'&&x!=='core'&&x!=='phrases')); s.v=4; }
   delete s.cards; return s;
 }
 function merge(a,b){
   if(!a||!a.days) return b; if(!b||!b.days) return a;
   const n=(a.ts||0)>=(b.ts||0)?a:b, o=n===a?b:a;
-  const r=JSON.parse(JSON.stringify(n)); r.custom=r.custom||[]; r.srs=r.srs||{}; r.journal=r.journal||{}; r.cpp=r.cpp||{quiz:{},solved:{},code:{},read:{}};
-  ['quiz','solved','code','read'].forEach(k=>{ r.cpp[k]=r.cpp[k]||{}; });
+  const r=JSON.parse(JSON.stringify(n)); r.custom=r.custom||[]; r.srs=r.srs||{}; r.journal=r.journal||{}; r.cpp=r.cpp||{};
+  ['quiz','solved','code','read','prac','expl','wrong'].forEach(k=>{ r.cpp[k]=r.cpp[k]||{}; });
+  const oc0=o.cpp||{}; for(const k in (oc0.prac||{})) r.cpp.prac[k]=1; for(const k in (oc0.expl||{})) if(!r.cpp.expl[k]) r.cpp.expl[k]=oc0.expl[k];
   for(const k in o.days){ const od=o.days[k], rd=r.days[k]; if(!rd){ r.days[k]=od; continue; }
-    rd.h=Object.assign({},od.h,rd.h); ['rev','nw','en','cq','cqp','ct'].forEach(f=>{ const v=Math.max(rd[f]||0,od[f]||0); if(v) rd[f]=v; });
+    rd.h=Object.assign({},od.h,rd.h); ['rev','nw','en','cq','cqp','ct','cp','ex','mx'].forEach(f=>{ const v=Math.max(rd[f]||0,od[f]||0); if(v) rd[f]=v; });
     if(rd.q==null) rd.q=od.q; if(!rd.chest&&od.chest) rd.chest=od.chest; rd.frozen=!!(rd.frozen||od.frozen); }
   for(const k in (o.srs||{})){ const x=o.srs[k], y=r.srs[k]; if(!y||(x[5]||0)>(y[5]||0)) r.srs[k]=x; }
   for(const k in (o.journal||{})) if(!r.journal[k]) r.journal[k]=o.journal[k];
@@ -231,38 +266,44 @@ async function syncNow(silent){
     }
     try{ localStorage.setItem('rost',JSON.stringify(S)); }catch(e){}
     Sync.state='ok'; Sync.at=Date.now(); Sync.err='';
-    if(changed && !editing()){ queue=null; render(); }
+    if(changed){ MEMO={}; CMAP=null; applyTheme(); if(!editing()){ queue=null; render(); } }
   }catch(e){ Sync.state='err'; Sync.err=e.message||String(e); }
   Sync.busy=false; if(tab==='me'&&!editing()) render();
   if(Sync.again){ Sync.again=false; setTimeout(()=>syncNow(true),500); }
 }
 function editing(){ const a=document.activeElement; return a && (a.tagName==='TEXTAREA'||a.tagName==='INPUT'); }
 let saveT=null;
-function save(){ S.ts=Date.now(); try{ localStorage.setItem('rost',JSON.stringify(S)); }catch(e){} clearTimeout(saveT); saveT=setTimeout(()=>{ saveT=null; pushTgCloud(); syncNow(true); },2500); }
+function save(){ MEMO={}; S.ts=Date.now(); try{ localStorage.setItem('rost',JSON.stringify(S)); }catch(e){} clearTimeout(saveT); saveT=setTimeout(()=>{ saveT=null; pushTgCloud(); syncNow(true); },2500); }
 document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden'){ if(saveT){ clearTimeout(saveT); saveT=null; pushTgCloud(); syncNow(true); } } else { if(today()!==lastDay) newDay(); syncNow(true); } });
 
 /* ================= Очки и цель дня ================= */
 // Очки знаний за день (для цели дня и серии)
-function learnXp(k){ const d=S.days[k]; if(!d) return 0; let x=(d.rev||0)+(d.nw||0)+(d.en||0); if(d.q===1) x+=5; else if(d.q===0) x+=2; x+=(d.cq||0)*3+(d.cqp||0)*20+(d.ct||0)*25; return x; }
+function learnXp(k){ const d=S.days[k]; if(!d) return 0; let x=(d.rev||0)+(d.nw||0)+(d.en||0); if(d.q===1) x+=5; else if(d.q===0) x+=2; x+=(d.cq||0)*3+(d.cqp||0)*20+(d.ct||0)*25+(d.cp||0)*5+(d.ex||0)*10+(d.mx||0)*10; return x; }
+/* Кэш тяжёлых подсчётов: сбрасывается при каждом изменении */
+let MEMO={};
+function memo(key,fn){ return key in MEMO ? MEMO[key] : (MEMO[key]=fn()); }
 function counted(k){ const d=S.days[k]; if(!d) return false; return !!d.frozen || learnXp(k)>=S.goal; }
-function streak(){ let k=today(); if(!counted(k)) k=addDays(k,-1); let n=0; while(counted(k)&&n<5000){ n++; k=addDays(k,-1); } return n; }
-function bestStreak(){ const ks=Object.keys(S.days).sort(); if(!ks.length) return 0; let best=0,cur=0,k=ks[0],g=0; const end=today(); while(k<=end&&g++<5000){ if(counted(k)){ cur++; best=Math.max(best,cur); } else cur=0; k=addDays(k,1); } return best; }
+function streak(){ return memo('st',streak0); }
+function streak0(){ let k=today(); if(!counted(k)) k=addDays(k,-1); let n=0; while(counted(k)&&n<5000){ n++; k=addDays(k,-1); } return n; }
+function bestStreak(){ return memo('bs',bestStreak0); }
+function bestStreak0(){ const ks=Object.keys(S.days).sort(); if(!ks.length) return 0; let best=0,cur=0,k=ks[0],g=0; const end=today(); while(k<=end&&g++<5000){ if(counted(k)){ cur++; best=Math.max(best,cur); } else cur=0; k=addDays(k,1); } return best; }
 const QPOOL=[
   [['rev20','Сделай 20 повторений карточек',d=>(d.rev||0)>=20,d=>Math.min(d.rev||0,20)+'/20'],['new5','Выучи 5 новых карточек',d=>(d.nw||0)>=5,d=>Math.min(d.nw||0,5)+'/5'],['rev40','Сделай 40 повторений карточек',d=>(d.rev||0)>=40,d=>Math.min(d.rev||0,40)+'/40']],
-  [['cq5','Ответь верно на 5 вопросов по C++',d=>(d.cq||0)>=5,d=>Math.min(d.cq||0,5)+'/5'],['ct1','Реши задачу по C++',d=>(d.ct||0)>=1,d=>Math.min(d.ct||0,1)+'/1'],['cqp','Сдай тест по C++ на 80%+',d=>(d.cqp||0)>=1,d=>Math.min(d.cqp||0,1)+'/1']],
+  [['cq5','Ответь верно на 5 вопросов по C++',d=>(d.cq||0)>=5,d=>Math.min(d.cq||0,5)+'/5'],['cp3','Пройди 3 упражнения C++ (собери / пропуск / ошибка)',d=>(d.cp||0)>=3,d=>Math.min(d.cp||0,3)+'/3'],['ct1','Реши задачу по C++',d=>(d.ct||0)>=1,d=>Math.min(d.ct||0,1)+'/1'],['mx','Сделай повторение C++ вперемешку',d=>(d.mx||0)>=1,d=>Math.min(d.mx||0,1)+'/1'],['cqp','Сдай тест по C++ на 80%+',d=>(d.cqp||0)>=1,d=>Math.min(d.cqp||0,1)+'/1']],
   [['q','Ответь на вопрос дня по черчению',d=>d.q!=null,d=>d.q!=null?'1/1':'0/1'],['goal','Выполни цель дня',(d,k)=>learnXp(k)>=S.goal,(d,k)=>Math.min(learnXp(k),S.goal)+'/'+S.goal],['jr','Запиши, чему научился сегодня',(d,k)=>!!S.journal[k],(d,k)=>S.journal[k]?'1/1':'0/1']]
 ];
 function questsFor(k){ const n=dayNum(k); return QPOOL.map((p,i)=>p[(n+i)%p.length]); }
 function questsDone(k){ const d=S.days[k]; if(!d) return 0; return questsFor(k).filter(q=>q[2](d,k)).length; }
 function xpDay(k){ const d=S.days[k]; let x=learnXp(k); for(const id in (d.h||{})) x+=Number(d.h[id])||0; x+=questsDone(k)*20; if(d.chest&&d.chest.xp) x+=d.chest.xp; return x; }
-function xpTotal(){ let x=0; for(const k in S.days) x+=xpDay(k); return x; }
+function xpTotal(){ return memo('xp',()=>{ let x=0; for(const k in S.days) x+=xpDay(k); return x; }); }
 function lvlXp(L){ return 50*(L-1)*L; }
 function level(x){ let L=1; while(x>=lvlXp(L+1)) L++; const t=TREE.filter(t=>L>=t[0]).pop(); return {lvl:L,from:lvlXp(L),to:lvlXp(L+1),tree:t[1],title:t[2]}; }
 
 /* ================= Карточки (мини-Anki) ================= */
 function allDecks(){ return BUILTIN.concat(S.custom.map(d=>Object.assign({custom:true},d))); }
 function activeDecks(){ return allDecks().filter(d=>d.custom||S.decksOn.includes(d.id)); }
-function cardById(id){ for(const d of allDecks()){ const c=d.cards.find(x=>x.id===id); if(c) return c; } return null; }
+let CMAP=null;
+function cardById(id){ if(!CMAP){ CMAP={}; allDecks().forEach(d=>d.cards.forEach(c=>{ CMAP[c.id]=c; })); } return CMAP[id]||null; }
 function deckStats(d){ const t=dayNum(today()); let nw=0,due=0,mat=0; d.cards.forEach(c=>{ const s=S.srs[c.id]; if(!s) nw++; else { if(s[2]<=t) due++; if(s[0]>=21) mat++; } }); return {nw,due,mat,total:d.cards.length}; }
 let queue=null, show=false, sessionDone=0, dirRev=false;
 function buildQueue(){
@@ -284,18 +325,26 @@ function grade(g){
   S.srs[id]=[iv,ef,tn+Math.max(iv,0),(s[3]||0)+1,s[4]||0,Date.now()];
   if(isNew) d.nw=(d.nw||0)+1; d.rev=(d.rev||0)+1; sessionDone++;
   queue.shift(); if(g===1) queue.splice(Math.min(queue.length,3),0,id);
-  show=false; pickDir(); haptic(); commit();
+  show=false; typed=null; pickDir(); sfx(g>=3?'tap':'flip'); haptic(); commit();
   const nc=queue[0]&&cardById(queue[0]); if(nc&&S.set.sound&&nc.en&&!dirRev) setTimeout(()=>speak(nc.f),250);
 }
 let voice=null;
 function speak(text){ try{ if(!('speechSynthesis' in window)) return; speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); u.lang='en-US'; u.rate=.9; if(!voice){ const vs=speechSynthesis.getVoices(); voice=vs.find(v=>/^en(-|_)US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; } if(voice) u.voice=voice; speechSynthesis.speak(u); }catch(e){} }
 if('speechSynthesis' in window) speechSynthesis.onvoiceschanged=()=>{ voice=null; };
 function speakCur(){ const c=queue&&queue[0]&&cardById(queue[0]); if(c&&c.en) speak(c.f); }
+// Новое слово: сначала знакомство (слово + перевод + звук), проверка — через пару карточек
+function learnNew(){ const id=queue[0]; if(!id||S.srs[id]) return; const tn=dayNum(today()), d=day(); S.srs[id]=[0,250,tn,0,0,Date.now()]; d.nw=(d.nw||0)+1; queue.shift(); queue.splice(Math.min(queue.length,3),0,id); show=false; typed=null; pickDir(); sfx('flip'); commit(); const nc=queue[0]&&cardById(queue[0]); if(nc&&S.set.sound&&nc.en) setTimeout(()=>speak(nc.f),250); }
+let typed=null;
+function checkTyped(){ const c=cardById(queue[0]); const v=(document.getElementById('tans')||{}).value||''; const nrm=s=>s.toLowerCase().replace(/[.,!?;:…]/g,'').replace(/\s+/g,' ').trim(); const ok=nrm(v)===nrm(c.f); typed={v,ok}; show=true; haptic(ok?'ok':'bad'); if(c.en) speak(c.f); render(); }
 
 /* ================= C++ ================= */
-function modDone(m){ return (S.cpp.quiz[m.id]||0)>=80 && m.tasks.every(t=>S.cpp.solved[t.id]); }
-function modProgress(m){ const parts=1+m.tasks.length; let p=((S.cpp.quiz[m.id]||0)>=80?1:0)+m.tasks.filter(t=>S.cpp.solved[t.id]).length; return Math.round(p/parts*100); }
-function nextCpp(){ for(const m of COURSE){ if(!S.cpp.read[m.id]) return {m,what:'урок'}; if((S.cpp.quiz[m.id]||0)<80) return {m,what:'тест'}; const t=m.tasks.find(t=>!S.cpp.solved[t.id]); if(t) return {m,t,what:'задача'}; } return null; }
+function PR(m){ return (window.CPP_PRACTICE||{})[m.id]||{}; }
+const PK=[['p','🧩','Собери код'],['f','✏️','Заполни пропуск'],['b','🐞','Найди ошибку']];
+function pracDone(m,k){ return !!S.cpp.prac[m.id+':'+k]; }
+function modParts(m){ const pr=PR(m); return [(S.cpp.quiz[m.id]||0)>=80].concat(PK.filter(k=>pr[k[0]]).map(k=>pracDone(m,k[0])), m.tasks.map(t=>!!S.cpp.solved[t.id])); }
+function modDone(m){ return modParts(m).every(Boolean); }
+function modProgress(m){ const p=modParts(m); return Math.round(p.filter(Boolean).length/p.length*100); }
+function nextCpp(){ for(const m of COURSE){ if(!S.cpp.read[m.id]) return {m,what:'урок',go:`openMod('${m.id}')`}; if((S.cpp.quiz[m.id]||0)<80) return {m,what:'тест',go:`startQuiz('${m.id}')`}; const pr=PR(m); for(const k of PK){ if(pr[k[0]]&&!pracDone(m,k[0])) return {m,what:k[2].toLowerCase(),go:`openPrac('${m.id}','${k[0]}')`}; } const t=m.tasks.find(t=>!S.cpp.solved[t.id]); if(t) return {m,t,what:'задача «'+t.t+'»',go:`openTask('${m.id}','${t.id}')`}; } return null; }
 function hl(code){ // простая подсветка C++
   let s=esc(code);
   s=s.replace(/(\/\/[^\n]*)/g,'\u0001$1\u0002');
@@ -311,10 +360,32 @@ function hl(code){ // простая подсветка C++
 let cv={view:'list'}; // list | mod | quiz | task | sandbox
 function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 function openMod(id){ cv={view:'mod',mid:id}; S.cpp.read[id]=1; save(); window.scrollTo(0,0); render(); }
-function startQuiz(id){ const m=COURSE.find(x=>x.id===id); cv={view:'quiz',mid:id,order:shuffle(m.quiz.map((_,i)=>i)),i:0,ok:0,combo:0,picked:null}; prepQ(); window.scrollTo(0,0); render(); }
-function prepQ(){ const m=COURSE.find(x=>x.id===cv.mid); const q=m.quiz[cv.order[cv.i]]; cv.opts=shuffle(q.o.map((t,i)=>({t,right:i===0}))); cv.picked=null; }
-function pick(i){ if(cv.picked!=null) return; cv.picked=i; const d=day(); if(cv.opts[i].right){ cv.ok++; cv.combo++; d.cq=(d.cq||0)+1; haptic('ok'); if(cv.combo>=3) toast('🔥 Комбо ×'+cv.combo+'!'); } else { cv.combo=0; haptic('bad'); } commit(); }
-function nextQ(){ const m=COURSE.find(x=>x.id===cv.mid); cv.i++; if(cv.i>=m.quiz.length){ const pct=Math.round(cv.ok/m.quiz.length*100); const was=S.cpp.quiz[m.id]||0; S.cpp.quiz[m.id]=Math.max(was,pct); if(pct>=80){ day().cqp=(day().cqp||0)+1; confetti(); } cv.view='qres'; cv.pct=pct; commit(); return; } prepQ(); render(); }
+function startQuiz(id){ const m=COURSE.find(x=>x.id===id); cv={view:'quiz',mid:id,items:shuffle(m.quiz.map((_,i)=>({mid:id,qi:i}))),i:0,ok:0,combo:0,wrongRow:0,picked:null}; prepQ(); window.scrollTo(0,0); render(); }
+// Повторение вперемешку: сначала вопросы, где ошибался, потом случайные из пройденных тем
+function startMix(){ const read=COURSE.filter(m=>S.cpp.read[m.id]); if(!read.length){ toast('Сначала открой хотя бы одну тему'); return; }
+  const key=x=>x.mid+':'+x.qi;
+  const wrong=Object.entries(S.cpp.wrong).sort((a,b)=>b[1]-a[1]).map(([k])=>{ const p=k.split(':'); return {mid:p[0],qi:+p[1]}; }).filter(x=>{ const m=COURSE.find(mm=>mm.id===x.mid); return m&&m.quiz[x.qi]; });
+  const pool=shuffle([].concat(...read.map(m=>m.quiz.map((_,i)=>({mid:m.id,qi:i})))));
+  const items=wrong.slice(0,4); pool.forEach(x=>{ if(items.length<8&&!items.find(y=>key(y)===key(x))) items.push(x); });
+  cv={view:'quiz',mix:true,items:shuffle(items),i:0,ok:0,combo:0,wrongRow:0,picked:null}; prepQ(); window.scrollTo(0,0); render(); }
+function curQ(){ const it=cv.items[cv.i]; const m=COURSE.find(x=>x.id===it.mid); return {m,q:m.quiz[it.qi],key:it.mid+':'+it.qi}; }
+function prepQ(){ const {q}=curQ(); cv.opts=shuffle(q.o.map((t,i)=>({t,right:i===0}))); cv.picked=null; }
+function pick(i){ if(cv.picked!=null) return; cv.picked=i; const d=day(), key=curQ().key;
+  if(cv.opts[i].right){ cv.ok++; cv.combo++; cv.wrongRow=0; d.cq=(d.cq||0)+1; if(S.cpp.wrong[key]){ S.cpp.wrong[key]--; if(S.cpp.wrong[key]<=0) delete S.cpp.wrong[key]; } haptic('ok'); if(cv.combo>=3) toast('🔥 Комбо ×'+cv.combo+'!'); }
+  else { cv.combo=0; cv.wrongRow++; S.cpp.wrong[key]=(S.cpp.wrong[key]||0)+1; haptic('bad'); }
+  commit(); }
+function nextQ(){ cv.i++; if(cv.i>=cv.items.length){ const pct=Math.round(cv.ok/cv.items.length*100); if(cv.mix){ day().mx=(day().mx||0)+1; } else { const was=S.cpp.quiz[cv.mid]||0; S.cpp.quiz[cv.mid]=Math.max(was,pct); if(pct>=80) day().cqp=(day().cqp||0)+1; } if(pct>=80){ confetti(); sfx('goal'); } cv.view='qres'; cv.pct=pct; commit(); return; } prepQ(); render(); }
+/* Упражнения: собери код, заполни пропуск, найди ошибку */
+function openPrac(mid,k){ const m=COURSE.find(x=>x.id===mid), it=PR(m)[k]; cv={view:'prac',mid,k,done:!!S.cpp.prac[mid+':'+k]&&false,tries:0,res:null,val:'',sel:null};
+  if(k==='p'){ cv.pool=shuffle(it.L.map((_,i)=>i)); if(cv.pool.length>1&&cv.pool.every((v,i)=>v===i)) cv.pool.reverse(); cv.ans=[]; }
+  window.scrollTo(0,0); render(); }
+function pracWin(){ const key=cv.mid+':'+cv.k; cv.done=true; if(!S.cpp.prac[key]){ S.cpp.prac[key]=1; day().cp=(day().cp||0)+1; toast('✅ Упражнение пройдено! +5'); } haptic('ok'); commit(); }
+function pTake(i){ if(cv.done) return; cv.ans.push(cv.pool[i]); cv.pool.splice(i,1); cv.res=null; sfx('tap'); render(); }
+function pBack(i){ if(cv.done) return; cv.pool.push(cv.ans[i]); cv.ans.splice(i,1); cv.res=null; sfx('tap'); render(); }
+function pCheck(){ const L=PR(COURSE.find(x=>x.id===cv.mid)).p.L; cv.tries++; const ok=cv.ans.length===L.length&&cv.ans.every((v,i)=>L[v]===L[i]); if(ok){ cv.res=null; pracWin(); } else { cv.res=cv.ans.map((v,i)=>L[v]===L[i]); haptic('bad'); render(); } }
+function fCheck(){ const it=PR(COURSE.find(x=>x.id===cv.mid)).f; const v=(document.getElementById('fin')||{}).value||''; cv.val=v; cv.tries++; const n=s=>s.replace(/\s+/g,'').toLowerCase(); if(it.a.some(a=>n(a)===n(v))){ cv.res='ok'; pracWin(); } else { cv.res='bad'; haptic('bad'); render(); } }
+function bPick(i){ if(cv.done) return; const it=PR(COURSE.find(x=>x.id===cv.mid)).b; cv.sel=i; cv.tries++; if(i===it.n) pracWin(); else { haptic('bad'); render(); } }
+function saveExpl(){ const t=((document.getElementById('expl')||{}).value||'').trim(); if(t.length<5){ toast('Напиши хотя бы одно предложение'); return; } const first=!S.cpp.expl[cv.mid]; S.cpp.expl[cv.mid]=t.slice(0,1000); if(first){ day().ex=(day().ex||0)+1; toast('🧠 Записал! +10 — объяснять своими словами лучший способ запомнить'); } else toast('Обновил'); if(document.activeElement) document.activeElement.blur(); commit(); }
 function openTask(mid,tid){ cv={view:'task',mid,tid,res:null,running:false,showHint:false,stdin:''}; window.scrollTo(0,0); render(); }
 // Основной компилятор — Compiler Explorer (godbolt.org, ~1–2 с), запасной — Wandbox
 async function compile(code,stdin){
@@ -341,7 +412,7 @@ async function runTask(all){
       const rs=[]; for(const tc of t.tests){ const r=await compile(code,tc[0]); rs.push(r); if(r.cfail) break; } // по очереди — бережно к бесплатному компилятору
       while(rs.length<t.tests.length) rs.push(rs[0]);
       const items=rs.map((r,i)=>({r,inp:t.tests[i][0],exp:t.tests[i][1],pass:!r.cfail&&norm(r.out)===norm(t.tests[i][1])}));
-      const allOk=items.every(x=>x.pass); cv.res={mode:'test',items,allOk,cfail:rs[0].cfail,err:rs[0].err};
+      const allOk=items.every(x=>x.pass); cv.res={mode:'test',items,allOk,cfail:rs[0].cfail,err:rs[0].err}; if(!allOk) cv.fails=(cv.fails||0)+1;
       if(allOk){ if(!S.cpp.solved[t.id]){ S.cpp.solved[t.id]=today(); day().ct=(day().ct||0)+1; confetti('✅💻⭐✨'); toast('✅ Задача решена! +25 очков'); } else toast('✅ Все тесты пройдены'); haptic('ok'); } else haptic('bad');
       checkGrowth(); save();
     }
@@ -355,8 +426,8 @@ function edKey(e){ const ta=e.target; if(e.key==='Tab'){ e.preventDefault(); con
 function resetCode(){ ask('Вернуть заготовку? Твой код в этой задаче сотрётся.',()=>{ if(cv.view==='sandbox') delete S.cpp.code._sandbox; else delete S.cpp.code[cv.tid]; save(); render(); }); }
 
 /* ================= Достижения ================= */
-function stats(){ const ks=Object.keys(S.days), vals=Object.values(S.srs); return {streak:streak(),best:bestStreak(),lvl:level(xpTotal()).lvl,learned:vals.filter(s=>s[0]>=21).length,studied:vals.length,reviews:ks.reduce((a,k)=>a+(S.days[k].rev||0),0),solved:Object.keys(S.cpp.solved).length,quizzes:Object.values(S.cpp.quiz).filter(v=>v>=80).length,mods:COURSE.filter(modDone).length,any:ks.some(k=>learnXp(k)>0),chests:ks.filter(k=>S.days[k].chest).length,q:ks.filter(k=>S.days[k].q===1).length,journal:Object.keys(S.journal).length,custom:S.custom.reduce((a,d)=>a+d.cards.length,0)}; }
-const ACHS=[['first','🌱','Первый шаг',s=>s.any],['s3','🔥','3 дня подряд',s=>s.best>=3],['s7','⚡','Неделя подряд',s=>s.best>=7],['s30','🏆','Месяц подряд',s=>s.best>=30],['s100','💎','100 дней',s=>s.best>=100],['c1','🎁','Первый сундук',s=>s.chests>=1],['c10','👑','10 сундуков',s=>s.chests>=10],['t1','💻','Первая задача C++',s=>s.solved>=1],['t10','🧑‍💻','10 задач C++',s=>s.solved>=10],['tall','🚀','Все задачи курса',s=>COURSE.length&&s.solved>=COURSE.reduce((a,m)=>a+m.tasks.length,0)],['qz5','🧠','5 тестов C++ на 80%+',s=>s.quizzes>=5],['mod1','📗','Первая тема C++ закрыта',s=>s.mods>=1],['st50','📚','50 карточек начато',s=>s.studied>=50],['r500','🔁','500 повторений',s=>s.reviews>=500],['m100','🎓','100 карточек выучено',s=>s.learned>=100],['own','✍️','Своя колода',s=>s.custom>=10],['q20','📐','20 вопросов ГОСТ',s=>s.q>=20],['j10','📝','10 записей «чему научился»',s=>s.journal>=10],['l5','⭐','Уровень 5',s=>s.lvl>=5],['l10','🌟','Уровень 10',s=>s.lvl>=10]];
+function stats(){ const ks=Object.keys(S.days), vals=Object.values(S.srs); return {streak:streak(),best:bestStreak(),lvl:level(xpTotal()).lvl,learned:vals.filter(s=>s[0]>=21).length,studied:vals.length,reviews:ks.reduce((a,k)=>a+(S.days[k].rev||0),0),solved:Object.keys(S.cpp.solved).length,quizzes:Object.values(S.cpp.quiz).filter(v=>v>=80).length,mods:COURSE.filter(modDone).length,any:ks.some(k=>learnXp(k)>0),chests:ks.filter(k=>S.days[k].chest).length,q:ks.filter(k=>S.days[k].q===1).length,journal:Object.keys(S.journal).length,prac:Object.keys(S.cpp.prac).length,expl:Object.keys(S.cpp.expl).length,core:Object.keys(S.srs).filter(k=>k.startsWith('core:')).length,custom:S.custom.reduce((a,d)=>a+d.cards.length,0)}; }
+const ACHS=[['first','🌱','Первый шаг',s=>s.any],['s3','🔥','3 дня подряд',s=>s.best>=3],['s7','⚡','Неделя подряд',s=>s.best>=7],['s30','🏆','Месяц подряд',s=>s.best>=30],['s100','💎','100 дней',s=>s.best>=100],['c1','🎁','Первый сундук',s=>s.chests>=1],['c10','👑','10 сундуков',s=>s.chests>=10],['t1','💻','Первая задача C++',s=>s.solved>=1],['t10','🧑‍💻','10 задач C++',s=>s.solved>=10],['tall','🚀','Все задачи курса',s=>COURSE.length&&s.solved>=COURSE.reduce((a,m)=>a+m.tasks.length,0)],['qz5','🧠','5 тестов C++ на 80%+',s=>s.quizzes>=5],['mod1','📗','Первая тема C++ закрыта',s=>s.mods>=1],['pr10','🧩','10 упражнений C++',s=>s.prac>=10],['ex5','🗣','5 тем своими словами',s=>s.expl>=5],['core250','🇬🇧','250 слов Базы',s=>s.core>=250],['core1000','🏅','Вся База — 1000 слов',s=>s.core>=1000],['st50','📚','50 карточек начато',s=>s.studied>=50],['r500','🔁','500 повторений',s=>s.reviews>=500],['m100','🎓','100 карточек выучено',s=>s.learned>=100],['own','✍️','Своя колода',s=>s.custom>=10],['q20','📐','20 вопросов ГОСТ',s=>s.q>=20],['j10','📝','10 записей «чему научился»',s=>s.journal>=10],['l5','⭐','Уровень 5',s=>s.lvl>=5],['l10','🌟','Уровень 10',s=>s.lvl>=10]];
 function achieved(){ const s=stats(); return ACHS.filter(a=>a[3](s)).map(a=>({id:a[0],em:a[1],name:a[2]})); }
 
 /* ================= Эффекты ================= */
@@ -365,16 +436,16 @@ function toast(t){ toastQ.push(t); if(!toastOn) nextToast(); }
 function nextToast(){ const t=toastQ.shift(), el=document.getElementById('toast'); if(!t){ toastOn=false; return; } toastOn=true; el.textContent=t; el.classList.add('show'); setTimeout(()=>{ el.classList.remove('show'); setTimeout(nextToast,400); },2300); }
 function confetti(set){ const em=(set||'🎉✨⭐🌟🎊💫').match(/\p{Extended_Pictographic}️?|./gu); for(let i=0;i<28;i++){ const s=document.createElement('div'); s.className='conf'; s.textContent=em[i%em.length]; s.style.left=Math.random()*100+'vw'; s.style.animationDuration=(1.6+Math.random()*1.6)+'s'; s.style.animationDelay=(Math.random()*.4)+'s'; document.body.appendChild(s); setTimeout(()=>s.remove(),3800); } }
 function checkGrowth(){
-  const L=level(xpTotal()); if(L.lvl>S.seen.lvl){ const old=level(lvlXp(S.seen.lvl)); toast((L.tree!==old.tree?L.tree+' Дерево выросло: '+L.title+'! ':'⭐ ')+'Уровень '+L.lvl); confetti(); haptic('ok'); }
+  const L=level(xpTotal()); if(L.lvl>S.seen.lvl){ const old=level(lvlXp(S.seen.lvl)); toast((L.tree!==old.tree?L.tree+' Дерево выросло: '+L.title+'! ':'⭐ ')+'Уровень '+L.lvl); confetti(); sfx('lvl'); }
   S.seen.lvl=Math.max(S.seen.lvl,L.lvl);
   for(const a of achieved()){ if(!S.seen.ach.includes(a.id)){ S.seen.ach.push(a.id); toast(a.em+' Достижение: '+a.name); haptic('ok'); } }
   const k=today(), d=S.days[k];
-  if(d&&counted(k)&&!d.gtoast){ d.gtoast=1; toast('🎯 Цель дня выполнена! Серия 🔥 '+streak()); confetti('🔥🎯✨'); }
+  if(d&&counted(k)&&!d.gtoast){ d.gtoast=1; MEMO={}; toast('🎯 Цель дня выполнена! Серия 🔥 '+streak()); confetti('🔥🎯✨'); sfx('goal'); }
   const st=streak(); if(st>0&&st%7===0&&counted(k)&&S.seen.fr!==k){ S.seen.fr=k; if((S.freezes||0)<3){ S.freezes=(S.freezes||0)+1; toast('❄️ '+st+' дней подряд! Награда: заморозка серии'); } }
   if(d&&questsDone(k)===3&&!d.qtoast){ d.qtoast=1; toast('🎁 Все задания дня выполнены — открой сундук!'); }
 }
 function applyFreeze(){ const y=addDays(today(),-1); if(counted(y)||!counted(addDays(y,-1))) return; if((S.freezes||0)>0){ day(y).frozen=true; S.freezes--; toast('❄️ Заморозка спасла твою серию 🔥 '+streak()); save(); } }
-function commit(){ checkGrowth(); save(); render(); }
+function commit(){ MEMO={}; CMAP=null; checkGrowth(); save(); render(); }
 
 /* ================= Экраны ================= */
 let tab=(new URLSearchParams(location.search).get('tab'))||'today'; if(!['today','cards','cpp','me'].includes(tab)) tab='today';
@@ -388,7 +459,7 @@ function render(){
   if(tg&&inTg){ try{ if(tab==='cpp'&&cv.view!=='list'||tab==='cards'&&cardsView!=='learn'){ tg.BackButton.show(); } else tg.BackButton.hide(); }catch(e){} }
 }
 window.render=render;
-function back(){ if(tab==='cpp'){ if(cv.view==='task'||cv.view==='quiz'||cv.view==='qres') openMod(cv.mid); else { cv={view:'list'}; render(); } } else if(tab==='cards'){ cardsView='learn'; editDeck=null; render(); } }
+function back(){ if(tab==='cpp'){ if((cv.view==='task'||cv.view==='quiz'||cv.view==='qres'||cv.view==='prac')&&!cv.mix) openMod(cv.mid); else { cv={view:'list'}; render(); } } else if(tab==='cards'){ cardsView='learn'; editDeck=null; render(); } }
 
 /* --- Главная --- */
 let qShow=false;
@@ -406,7 +477,7 @@ function vToday(){
   const due=dueCount(), nc=nextCpp();
   h+=`<div class="card"><h3>📖 Учиться сейчас</h3>
   <div class="go" onclick="go('cards')"><div class="ic">🃏</div><div class="sp"><b>Карточки</b><span class="small">${due?due+' ждут: слова, ГОСТ, термины C++':'На сегодня всё повторено ✅'}</span></div>${due?`<span class="badge">${due}</span>`:'<span class="arr">›</span>'}</div>
-  <div class="go" onclick="${nc?(nc.what==='задача'?`go('cpp','keep');openTask('${nc.m.id}','${nc.t.id}')`:nc.what==='тест'?`go('cpp','keep');startQuiz('${nc.m.id}')`:`go('cpp','keep');openMod('${nc.m.id}')`):`go('cpp')`}"><div class="ic g2">💻</div><div class="sp"><b>C++: ${nc?esc(nc.m.title):'курс пройден 🎉'}</b><span class="small">${nc?'Дальше: '+nc.what+(nc.t?' «'+esc(nc.t.t)+'»':''):'Повторяй темы и решай задачи в песочнице'}</span></div><span class="arr">›</span></div>
+  <div class="go" onclick="${nc?`go('cpp','keep');${nc.go}`:`go('cpp')`}"><div class="ic g2">💻</div><div class="sp"><b>C++: ${nc?esc(nc.m.title):'курс пройден 🎉'}</b><span class="small">${nc?'Дальше: '+esc(nc.what):'Повторяй вперемешку и пиши код в песочнице'}</span></div><span class="arr">›</span></div>
   <div class="go" onclick="document.getElementById('qday').scrollIntoView({behavior:'smooth'})"><div class="ic g3">📐</div><div class="sp"><b>Вопрос дня по черчению</b><span class="small">${d.q==null?'Ещё не отвечен':'Готово ✅'}</span></div><span class="arr">›</span></div></div>`;
   // Задания дня
   const qs=questsFor(k), qd=questsDone(k);
@@ -425,7 +496,7 @@ function vToday(){
 }
 function answerQ(v){ day().q=v; qShow=false; haptic(v?'ok':''); commit(); }
 function saveJournal(){ const t=document.getElementById('jr').value.trim(); if(!t) return; S.journal[today()]=t.slice(0,2000); toast('Записал 📝'); haptic('ok'); document.activeElement.blur(); commit(); }
-function openChest(){ const d=day(); if(d.chest||questsDone(today())<3) return; let c; if(Math.random()<.18&&(S.freezes||0)<3){ c={fr:1}; S.freezes=(S.freezes||0)+1; } else { const xs=[15,20,25,30,40,50,75,100], w=[20,20,18,14,12,9,5,2]; let t=Math.random()*w.reduce((a,b)=>a+b),i=0; while(t>w[i]){ t-=w[i]; i++; } c={xp:xs[i]}; } d.chest=c; confetti(c.fr?'❄️💎✨':'💰⭐✨🎉'); haptic('ok'); toast(c.fr?'❄️ Заморозка серии! Спасёт день, если пропустишь':'🎁 +'+c.xp+' очков опыта!'); commit(); }
+function openChest(){ const d=day(); if(d.chest||questsDone(today())<3) return; let c; if(Math.random()<.18&&(S.freezes||0)<3){ c={fr:1}; S.freezes=(S.freezes||0)+1; } else { const xs=[15,20,25,30,40,50,75,100], w=[20,20,18,14,12,9,5,2]; let t=Math.random()*w.reduce((a,b)=>a+b),i=0; while(t>w[i]){ t-=w[i]; i++; } c={xp:xs[i]}; } d.chest=c; confetti(c.fr?'❄️💎✨':'💰⭐✨🎉'); sfx('chest'); toast(c.fr?'❄️ Заморозка серии! Спасёт день, если пропустишь':'🎁 +'+c.xp+' очков опыта!'); commit(); }
 
 /* --- Карточки --- */
 let cardsView='learn', editDeck=null;
@@ -437,10 +508,19 @@ function vCards(){
   const id=queue[0], c=id&&cardById(id);
   h+=`<div class="card fade">`;
   if(!c) h+=`<div class="flash" style="cursor:default"><div class="w1">🎉</div><h3>На сегодня всё!</h3><div class="hint">${sessionDone?'Сделано '+sessionDone+' повторений. ':''}Карточки вернутся ровно тогда, когда начнёшь их забывать.</div><div class="btns"><button class="sec" onclick="moreNew()">Ещё 5 новых</button></div></div>`;
-  else { const s=S.srs[id], isNew=!s, deck=allDecks().find(dk=>id.startsWith(dk.id+':')); const front=dirRev?c.b:c.f, back=dirRev?c.f:c.b; const code=/[;{}<>()=]/.test(c.f)&&deck&&deck.id==='cppt';
-    h+=`<div class="row small"><span class="sp">${deck?deck.em+' '+esc(deck.name):''}</span>${isNew?'<span class="tag n">новая</span>':'<span class="tag r">повтор</span>'}</div>
-    <div class="flash" onclick="${show?'':'show=true;render()'}"><div class="w1 ${code?'code':''}" style="${front.length>40?'font-size:18px':front.length>18?'font-size:22px':''}">${esc(front)}</div>${show?`<div class="w2" style="${back.length>40?'font-size:16px':''}">${esc(back)}</div>`:''}${c.en?`<button class="speak" onclick="event.stopPropagation();speakCur()">🔊</button>`:''}</div>`;
-    h+=show?`<div class="grade">${[['bad','Снова',1],['warn','Трудно',2],['ok','Хорошо',3],['','Легко',4]].map(b=>`<button class="${b[0]}" onclick="grade(${b[2]})">${b[1]}<small>${ivLabel(nextIv(s,b[2]))}</small></button>`).join('')}</div>`:`<button class="w" onclick="show=true;render()">Показать ответ</button>`; }
+  else { const s=S.srs[id], isNew=!s, deck=allDecks().find(dk=>id.startsWith(dk.id+':')); const code=/[;{}<>()=]/.test(c.f)&&deck&&deck.id==='cppt';
+    const fs=t=>t.length>40?'font-size:18px':t.length>18?'font-size:22px':'';
+    let stage=''; if(deck&&deck.core){ const idx=deck.cards.findIndex(x=>x.id===id); stage=` · ступень ${Math.floor(idx/250)+1}, слово №${idx+1}`; }
+    h+=`<div class="row small"><span class="sp">${deck?deck.em+' '+esc(deck.name):''}${stage}</span>${isNew?'<span class="tag n">новая</span>':s[3]===0?'<span class="tag n">проверка</span>':'<span class="tag r">повтор</span>'}</div>`;
+    if(isNew && S.set.learnFirst){
+      h+=`<div class="flash" style="cursor:default"><div class="small">🆕 Новое — запомни</div><div class="w1 ${code?'code':''}" style="margin-top:8px;${fs(c.f)}">${esc(c.f)}</div><div class="w2" style="${fs(c.b)}">${esc(c.b)}</div>${c.en?`<button class="speak" onclick="speakCur()">🔊</button>`:''}</div>
+      <button class="w" onclick="learnNew()">Запомню → проверю позже</button><button class="ghost w" style="margin-top:6px" onclick="grade(4)">Я это уже знаю</button>`;
+    } else {
+      const front=dirRev?c.b:c.f, back=dirRev?c.f:c.b, typing=dirRev&&S.set.typing&&c.en;
+      h+=`<div class="flash" onclick="${show||typing?'':'show=true;sfx(\'flip\');render()'}"><div class="w1 ${code?'code':''}" style="${fs(front)}">${esc(front)}</div>${show?`<div class="w2" style="${fs(back)}">${esc(back)}</div>`:''}${typed?`<div class="typed">${typed.ok?'✅ Верно!':'❌ Ты написал: <b>'+esc(typed.v||'—')+'</b>'}</div>`:''}${c.en&&(show||!dirRev)?`<button class="speak" onclick="event.stopPropagation();speakCur()">🔊</button>`:''}</div>`;
+      if(!show&&typing) h+=`<input id="tans" placeholder="Напиши по-английски" autocomplete="off" autocapitalize="off" spellcheck="false" onkeydown="if(event.key==='Enter')checkTyped()"><div class="btns"><button onclick="checkTyped()">Проверить</button><button class="sec" onclick="show=true;render()">Не знаю</button></div>`;
+      else h+=show?`<div class="grade">${[['bad','Снова',1],['warn','Трудно',2],['ok','Хорошо',3],['','Легко',4]].map(b=>`<button class="${b[0]}" onclick="grade(${b[2]})">${b[1]}<small>${ivLabel(nextIv(s,b[2]))}</small></button>`).join('')}</div>`:`<button class="w" onclick="show=true;sfx('flip');render()">Показать ответ</button>`;
+    } }
   h+=`</div><div class="small" style="margin:-2px 6px 12px">«Снова» — не вспомнил, «Трудно» — с трудом, «Хорошо» — вспомнил, «Легко» — сразу. Чем лучше знаешь, тем реже карточка попадается. Каждая карточка: +1 очко (новая +2).</div>`;
   return h;
 }
@@ -449,12 +529,15 @@ function vDecks(){
   if(editDeck) return vEditDeck();
   let h=`<div class="card"><h3>Колоды</h3><div class="small" style="margin-bottom:10px">Новые карточки берутся из включённых колод по очереди. <span class="tag n">новые</span><span class="tag r">к повтору</span></div>`;
   allDecks().forEach(dk=>{ const st=deckStats(dk), on=dk.custom||S.decksOn.includes(dk.id), p=st.total?Math.round((st.total-st.nw)/st.total*100):0;
-    h+=`<div class="deck" style="cursor:default"><span class="em">${esc(dk.em)}</span><div class="sp"><div style="font-weight:600">${esc(dk.name)}</div><div class="small"><span class="tag n">${st.nw}</span><span class="tag r">${st.due}</span> ${st.total} карт. · ${p}% начато</div><div class="bar" style="height:5px;margin:5px 0 0"><i style="width:${p}%"></i></div></div>
+    const stg=dk.core?` <span class="lvlpill">ступень ${Math.min(4,Math.floor((st.total-st.nw)/250)+1)} из 4</span>`:'';
+    h+=`<div class="deck" style="cursor:default"><span class="em">${esc(dk.em)}</span><div class="sp"><div style="font-weight:600">${esc(dk.name)}${stg}</div><div class="small"><span class="tag n">${st.nw}</span><span class="tag r">${st.due}</span> ${st.total} карт. · ${p}% начато</div><div class="bar" style="height:5px;margin:5px 0 0"><i style="width:${p}%"></i></div></div>
     ${dk.custom?`<button class="sec mini" onclick="editDeck='${dk.id}';render()">✏️</button>`:`<label class="switch"><input type="checkbox" ${on?'checked':''} onchange="toggleDeck('${dk.id}',this.checked)"><span></span></label>`}</div>`; });
   h+=`</div><div class="card"><h3>➕ Своя колода</h3><div class="small" style="margin-bottom:8px">Карточки по любому предмету: физика, формулы, даты, определения.</div><div class="row"><input id="ndEm" style="width:64px" placeholder="📗" maxlength="4"><input id="ndName" placeholder="Название, например «Физика»"></div><div class="btns"><button onclick="addDeck()">Создать колоду</button></div></div>
   <div class="card"><h3>⚙️ Настройки</h3><div class="small">Новых карточек в день</div><div class="seg" style="margin:6px 0 12px">${[5,10,15,20,30].map(n=>`<button class="${S.set.newPerDay===n?'on':''}" onclick="S.set.newPerDay=${n};queue=null;save();render()">${n}</button>`).join('')}</div>
   <div class="small">Направление для английских слов</div><div class="seg" style="margin:6px 0 12px">${[['fwd','EN → RU'],['rev','RU → EN'],['mix','Вперемешку']].map(o=>`<button class="${S.set.dir===o[0]?'on':''}" onclick="S.set.dir='${o[0]}';pickDir();save();render()">${o[1]}</button>`).join('')}</div>
-  <div class="row"><span class="sp">🔊 Озвучивать английские слова</span><label class="switch"><input type="checkbox" ${S.set.sound?'checked':''} onchange="S.set.sound=this.checked;save()"><span></span></label></div></div>`;
+  <div class="row"><span class="sp">🔊 Озвучивать английские слова</span><label class="switch"><input type="checkbox" ${S.set.sound?'checked':''} onchange="S.set.sound=this.checked;save()"><span></span></label></div>
+  <div class="row" style="margin-top:12px"><span class="sp">🆕 Сначала знакомить с новым словом<div class="small">Показать слово с переводом, проверить через пару карточек</div></span><label class="switch"><input type="checkbox" ${S.set.learnFirst?'checked':''} onchange="S.set.learnFirst=this.checked;save();render()"><span></span></label></div>
+  <div class="row" style="margin-top:12px"><span class="sp">⌨️ Печатать ответ (RU → EN)<div class="small">Работает в режимах «RU → EN» и «Вперемешку» — так слово запоминается крепче</div></span><label class="switch"><input type="checkbox" ${S.set.typing?'checked':''} onchange="S.set.typing=this.checked;save();render()"><span></span></label></div></div>`;
   return h;
 }
 function toggleDeck(id,on){ S.decksOn=S.decksOn.filter(x=>x!==id); if(on) S.decksOn.push(id); queue=null; save(); render(); }
@@ -483,35 +566,64 @@ function vCardStats(){
 function vCpp(){
   if(!COURSE.length) return `<div class="card">Курс загружается…</div>`;
   const m=COURSE.find(x=>x.id===cv.mid);
-  if(cv.view==='mod') return vMod(m); if(cv.view==='quiz') return vQuiz(m); if(cv.view==='qres') return vQres(m); if(cv.view==='task') return vTask(m); if(cv.view==='sandbox') return vSandbox();
+  if(cv.view==='mod') return vMod(m); if(cv.view==='quiz') return vQuiz(); if(cv.view==='qres') return vQres(m); if(cv.view==='task') return vTask(m); if(cv.view==='prac') return vPrac(m); if(cv.view==='sandbox') return vSandbox();
   const done=COURSE.filter(modDone).length, total=COURSE.reduce((a,m)=>a+m.tasks.length,0), solved=Object.keys(S.cpp.solved).length, nc=nextCpp();
-  let h=`<div class="card hero fade"><div class="row"><div class="sp"><div class="small">Тренажёр</div><h1>C++ с нуля</h1><div class="small" style="margin-top:6px">${done}/${COURSE.length} тем · ${solved}/${total} задач</div></div><div style="font-size:52px">💻</div></div><div class="bar"><i style="width:${Math.round((solved+COURSE.filter(m=>(S.cpp.quiz[m.id]||0)>=80).length)/(total+COURSE.length)*100)}%"></i></div>
-  ${nc?`<button class="w" style="background:#fff;color:#4c3bd1;margin-top:6px" onclick="${nc.what==='задача'?`openTask('${nc.m.id}','${nc.t.id}')`:nc.what==='тест'?`startQuiz('${nc.m.id}')`:`openMod('${nc.m.id}')`}">▶ Продолжить: ${esc(nc.m.title)} — ${nc.what}</button>`:''}</div>`;
-  h+=`<div class="card"><h3>Темы</h3><div class="small" style="margin-bottom:10px">Каждая тема: короткая теория → тест → задачи с автопроверкой. Код запускается на настоящем компиляторе.</div>`;
-  COURSE.forEach((m,i)=>{ const p=modProgress(m), dn=modDone(m);
-    h+=`<div class="mod" onclick="openMod('${m.id}')"><span class="em">${m.em}</span><div class="sp"><div style="font-weight:600">${i+1}. ${esc(m.title)} ${dn?'✅':''}</div><div class="small">тест ${S.cpp.quiz[m.id]!=null?S.cpp.quiz[m.id]+'%':'—'} · задачи ${m.tasks.filter(t=>S.cpp.solved[t.id]).length}/${m.tasks.length}</div><div class="bar" style="height:5px;margin:5px 0 0"><i style="width:${p}%"></i></div></div><span class="arr" style="color:var(--hint)">›</span></div>`; });
-  h+=`</div><div class="go" onclick="cv={view:'sandbox'};render()"><div class="ic g4">🧪</div><div class="sp"><b>Песочница</b><span class="small">Пиши и запускай любой код — например, свою лабораторную</span></div><span class="arr">›</span></div>`;
+  const parts=COURSE.reduce((a,m)=>a.concat(modParts(m)),[]), pAll=Math.round(parts.filter(Boolean).length/parts.length*100), wrongN=Object.keys(S.cpp.wrong).length;
+  let h=`<div class="card hero fade"><div class="row"><div class="sp"><div class="small">Тренажёр</div><h1>C++ с нуля</h1><div class="small" style="margin-top:6px">${done}/${COURSE.length} тем · ${solved}/${total} задач · курс ${pAll}%</div></div><div style="font-size:52px">💻</div></div><div class="bar"><i style="width:${pAll}%"></i></div>
+  ${nc?`<button class="w" style="background:#fff;color:#3b2fb0;margin-top:6px" onclick="${nc.go}">▶ Продолжить: ${esc(nc.m.title)} — ${esc(nc.what)}</button>`:''}</div>`;
+  h+=`<div class="go" onclick="startMix()"><div class="ic g3">🔀</div><div class="sp"><b>Повторение вперемешку</b><span class="small">${wrongN?'Сначала твои ошибки ('+wrongN+'), потом вопросы из пройденных тем':'8 вопросов из пройденных тем, чтобы не забывалось'} · +10</span></div><span class="arr">›</span></div>`;
+  h+=`<div class="card"><h3>🗺 Путь</h3><div class="small" style="margin-bottom:12px">Каждая тема: теория → тест → собери код → заполни пропуск → найди ошибку → задачи на настоящем компиляторе.</div><div class="trail">`+COURSE.map((m,i)=>{ const dn=modDone(m), cur=nc&&nc.m.id===m.id, p=modProgress(m);
+    return `<div class="node ${dn?'done':''} ${cur?'cur':''}" onclick="openMod('${m.id}')"><div class="c">${m.em}${dn?'<i>✓</i>':''}</div><div class="sp"><div style="font-weight:600">${i+1}. ${esc(m.title)}</div><div class="small">${dn?'Пройдено':cur?'Ты здесь · '+p+'%':p?p+'%':'Не начато'}</div></div></div>`; }).join('')+`</div></div>`;
+  h+=`<div class="go" onclick="cv={view:'sandbox'};render()"><div class="ic g4">🧪</div><div class="sp"><b>Песочница</b><span class="small">Пиши и запускай любой код — например, свою лабораторную</span></div><span class="arr">›</span></div>`;
   return h;
 }
 function vMod(m){
-  let h=`<div class="row" style="margin-bottom:10px"><button class="sec mini" onclick="cv={view:'list'};render()">← Темы</button><span class="sp"></span><span class="small">${m.em} ${COURSE.indexOf(m)+1}/${COURSE.length}</span></div>`;
+  const pr=PR(m), qp=S.cpp.quiz[m.id]; let step=1;
+  let h=`<div class="row" style="margin-bottom:10px"><button class="sec mini" onclick="cv={view:'list'};render()">← Путь</button><span class="sp"></span><span class="small">${m.em} ${COURSE.indexOf(m)+1}/${COURSE.length} · ${modProgress(m)}%</span></div>`;
   h+=`<div class="card fade"><h2>${m.em} ${esc(m.title)}</h2>${m.theory.map(b=>b[0]==='c'?`<pre>${hl(b[1])}</pre>`:`<p style="margin:8px 0">${esc(b[1])}</p>`).join('')}</div>`;
-  const qp=S.cpp.quiz[m.id];
-  h+=`<div class="go" onclick="startQuiz('${m.id}')"><div class="ic g3">🧠</div><div class="sp"><b>Тест (${m.quiz.length} вопросов)</b><span class="small">${qp!=null?'Лучший результат: '+qp+'%'+(qp>=80?' ✅':' — нужно 80%'):'Нужно 80%, чтобы сдать · +3 за ответ, +20 за сдачу'}</span></div><span class="arr">›</span></div>`;
-  m.tasks.forEach((t,i)=>{ const ok=S.cpp.solved[t.id]; h+=`<div class="go" onclick="openTask('${m.id}','${t.id}')"><div class="ic ${ok?'g2':''}">${ok?'✅':'⌨️'}</div><div class="sp"><b>Задача ${i+1}. ${esc(t.t)}</b><span class="small">${ok?'Решена':'+25 очков за решение'}</span></div><span class="arr">›</span></div>`; });
+  h+=`<div class="small" style="margin:0 4px 8px">Шаги темы — по порядку:</div>`;
+  h+=`<div class="go" onclick="startQuiz('${m.id}')"><div class="ic ${qp>=80?'g2':'g3'}">${qp>=80?'✅':'🧠'}</div><div class="sp"><b>${step++}. Тест (${m.quiz.length} вопросов)</b><span class="small">${qp!=null?'Лучший результат: '+qp+'%'+(qp>=80?'':' — нужно 80%'):'Нужно 80% · +3 за ответ, +20 за сдачу'}</span></div><span class="arr">›</span></div>`;
+  PK.forEach(k=>{ if(!pr[k[0]]) return; const ok=pracDone(m,k[0]); h+=`<div class="go" onclick="openPrac('${m.id}','${k[0]}')"><div class="ic ${ok?'g2':'g4'}">${ok?'✅':k[1]}</div><div class="sp"><b>${step++}. ${k[2]}</b><span class="small">${ok?'Пройдено':'+5 очков'}</span></div><span class="arr">›</span></div>`; });
+  m.tasks.forEach(t=>{ const ok=S.cpp.solved[t.id]; h+=`<div class="go" onclick="openTask('${m.id}','${t.id}')"><div class="ic ${ok?'g2':''}">${ok?'✅':'⌨️'}</div><div class="sp"><b>${step++}. Задача: ${esc(t.t)}</b><span class="small">${ok?'Решена':'+25 очков'}</span></div><span class="arr">›</span></div>`; });
+  h+=`<div class="card"><h3>🗣 Объясни своими словами</h3><div class="small" style="margin-bottom:8px">Что главное ты понял в этой теме? 1–2 предложения, как будто объясняешь другу. ${S.cpp.expl[m.id]?'':'+10'}</div><textarea id="expl" style="min-height:70px" placeholder="Например: цикл for повторяет код, пока условие истинно…">${esc(S.cpp.expl[m.id]||'')}</textarea><div class="btns"><button class="sec" onclick="saveExpl()">${S.cpp.expl[m.id]?'Обновить':'Сохранить'}</button></div></div>`;
   const ni=COURSE.indexOf(m)+1; if(ni<COURSE.length) h+=`<button class="sec w" style="margin-top:4px" onclick="openMod('${COURSE[ni].id}')">Следующая тема: ${esc(COURSE[ni].title)} →</button>`;
   return h;
 }
-function vQuiz(m){
-  const q=m.quiz[cv.order[cv.i]], n=m.quiz.length;
-  let h=`<div class="row" style="margin-bottom:10px"><button class="sec mini" onclick="openMod('${m.id}')">✕</button><div class="sp"><div class="bar" style="margin:0"><i style="width:${Math.round(cv.i/n*100)}%"></i></div></div><span class="small">${cv.i+1}/${n}</span></div>`;
-  h+=`<div class="card fade"><div class="small">${m.em} ${esc(m.title)}${cv.combo>=2?' · 🔥 комбо ×'+cv.combo:''}</div><div style="font-size:17px;font-weight:600;margin-top:6px">${esc(q.q)}</div>${q.code?`<pre>${hl(q.code)}</pre>`:''}`;
+function vQuiz(){
+  const {m,q}=curQ(), n=cv.items.length;
+  let h=`<div class="row" style="margin-bottom:10px"><button class="sec mini" onclick="${cv.mix?"cv={view:'list'};render()":`openMod('${m.id}')`}">✕</button><div class="sp"><div class="bar" style="margin:0"><i style="width:${Math.round(cv.i/n*100)}%"></i></div></div><span class="small">${cv.i+1}/${n}</span></div>`;
+  h+=`<div class="card fade"><div class="small">${cv.mix?'🔀 Повторение · ':''}${m.em} ${esc(m.title)}${cv.combo>=2?' · 🔥 комбо ×'+cv.combo:''}</div><div style="font-size:17px;font-weight:600;margin-top:6px">${esc(q.q)}</div>${q.code?`<pre>${hl(q.code)}</pre>`:''}`;
   cv.opts.forEach((o,i)=>{ let c=''; if(cv.picked!=null){ if(o.right) c='right'; else if(i===cv.picked) c='wrong'; } h+=`<button class="opt ${c}" onclick="pick(${i})">${esc(o.t)}</button>`; });
-  if(cv.picked!=null){ const ok=cv.opts[cv.picked].right; h+=`<div class="why">${ok?'✅ Верно! ':'❌ Неверно. '}${esc(q.w||'')}</div><button class="w" style="margin-top:12px" onclick="nextQ()">${cv.i+1<n?'Дальше →':'Результат'}</button>`; }
+  if(cv.picked!=null){ const ok=cv.opts[cv.picked].right; h+=`<div class="why">${ok?'✅ Верно! ':'❌ Неверно. '}${esc(q.w||'')}</div>`;
+    if(!ok&&cv.wrongRow>=2) h+=`<div class="why">💡 Две ошибки подряд — загляни в теорию темы «${esc(m.title)}». Этот вопрос вернётся в повторении.</div>`;
+    h+=`<button class="w" style="margin-top:12px" onclick="nextQ()">${cv.i+1<n?'Дальше →':'Результат'}</button>`; }
   return h+`</div>`;
 }
-function vQres(m){ const ok=cv.pct>=80; return `<div class="card fade" style="text-align:center"><div style="font-size:60px">${ok?'🏆':'💪'}</div><h2>${cv.pct}%</h2><div class="hint">${ok?'Тест сдан! +20 очков. Теперь — задачи.':'Нужно 80%. Перечитай теорию и попробуй ещё раз — вопросы перемешаются.'}</div>
-  <div class="btns"><button class="sec" onclick="startQuiz('${m.id}')">Ещё раз</button><button onclick="${ok&&m.tasks.find(t=>!S.cpp.solved[t.id])?`openTask('${m.id}','${(m.tasks.find(t=>!S.cpp.solved[t.id])||{}).id}')`:`openMod('${m.id}')`}">${ok?'К задачам →':'К теории'}</button></div></div>`; }
+function vQres(m){ const ok=cv.pct>=80;
+  if(cv.mix) return `<div class="card fade" style="text-align:center"><div style="font-size:60px">${ok?'🏆':'💪'}</div><h2>${cv.pct}%</h2><div class="hint">Повторение готово! +10 очков. ${Object.keys(S.cpp.wrong).length?'Вопросы с ошибками вернутся, пока не ответишь верно.':'Ошибок для повторения нет — отлично!'}</div><div class="btns"><button class="sec" onclick="startMix()">Ещё раз</button><button onclick="cv={view:'list'};render()">К пути</button></div></div>`;
+  const nx=nextCpp(); return `<div class="card fade" style="text-align:center"><div style="font-size:60px">${ok?'🏆':'💪'}</div><h2>${cv.pct}%</h2><div class="hint">${ok?'Тест сдан! +20 очков.':'Нужно 80%. Перечитай теорию и попробуй ещё раз — вопросы перемешаются.'}</div>
+  <div class="btns"><button class="sec" onclick="startQuiz('${m.id}')">Ещё раз</button><button onclick="${ok&&nx?nx.go:`openMod('${m.id}')`}">${ok&&nx?'Дальше →':'К теории'}</button></div></div>`; }
+function vPrac(m){
+  const it=PR(m)[cv.k], k=PK.find(x=>x[0]===cv.k), nx=nextCpp();
+  let h=`<div class="row" style="margin-bottom:10px"><button class="sec mini" onclick="openMod('${m.id}')">← ${esc(m.title)}</button><span class="sp"></span><span class="small">${k[1]} ${k[2]}</span></div><div class="card fade"><h2>${k[1]} ${k[2]}</h2><p style="margin:4px 0 8px">${esc(it.d)}</p>`;
+  if(cv.k==='p'){
+    h+=`<div class="small">Нажимай строки по порядку. Нажми на строку в ответе, чтобы вернуть её.</div><div class="zone">${cv.ans.map((v,i)=>`<div class="pline ${Array.isArray(cv.res)?(cv.res[i]?'ok':'bad'):cv.done?'ok':''}" onclick="pBack(${i})">${esc(it.L[v])}</div>`).join('')||'<div class="small" style="padding:14px;text-align:center">Сюда соберётся программа</div>'}</div>`;
+    h+=cv.pool.map((v,i)=>`<div class="pline" onclick="pTake(${i})">${esc(it.L[v])}</div>`).join('');
+    if(!cv.done) h+=`<div class="btns"><button ${cv.pool.length?'disabled':''} onclick="pCheck()">Проверить</button></div>${Array.isArray(cv.res)?'<div class="why">Красные строки стоят не на своём месте. Нажми на них, чтобы вернуть, и попробуй ещё.</div>':''}`;
+  }
+  if(cv.k==='f'){
+    h+=`<pre>${hl(it.c).replace('___','<span style="background:var(--acc);color:#fff;border-radius:4px;padding:0 6px">___</span>')}</pre>`;
+    if(!cv.done) h+=`<input id="fin" placeholder="Что вместо ___ ?" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(cv.val||'')}" onkeydown="if(event.key==='Enter')fCheck()" style="font-family:ui-monospace,Menlo,Consolas,monospace"><div class="btns"><button onclick="fCheck()">Проверить</button></div>${cv.res==='bad'?`<div class="why">❌ Не то. ${cv.tries>=2?'Подсказка: ответ начинается на «'+esc(it.a[0][0])+'».':'Подумай ещё или перечитай теорию темы.'}</div>`:''}`;
+    else h+=`<div class="why">✅ Верно: <code>${esc(it.a[0])}</code></div>`;
+  }
+  if(cv.k==='b'){
+    h+=`<div style="background:#0a0e1c;border-radius:14px;padding:6px;margin-top:6px;color:#d7defa">`+it.L.map((l,i)=>`<div class="cline ${cv.sel===i?(i===it.n?'fixed':'sel'):''}" onclick="bPick(${i})"><span class="n">${i+1}</span><span>${hl(l)}</span></div>`).join('')+`</div>`;
+    if(cv.sel!=null&&cv.sel!==it.n&&!cv.done) h+=`<div class="why">❌ Эта строка в порядке. ${cv.tries>=2?'Подсказка: ошибка в строке '+(it.n+1)+'.':'Ищи дальше!'}</div>`;
+    if(cv.done) h+=`<div class="why">✅ Нашёл! ${esc(it.w)}<br>Правильно: <code>${esc(it.fix.trim())}</code></div>`;
+  }
+  if(cv.done) h+=`<button class="w" style="margin-top:12px" onclick="${nx?nx.go:`openMod('${m.id}')`}">Дальше →</button>`;
+  return h+`</div>`;
+}
 function editor(code){ return `<textarea id="ed" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" oninput="edInput(this)" onkeydown="edKey(event)">${esc(code)}</textarea><div class="tools">${TOOL.map((t,i)=>`<button onpointerdown="event.preventDefault();ins(${i})">${t==='    '?'⇥':esc(t.trim())}</button>`).join('')}</div>`; }
 function vTask(m){
   const t=m.tasks.find(x=>x.id===cv.tid), code=S.cpp.code[t.id]!=null?S.cpp.code[t.id]:t.s, ok=S.cpp.solved[t.id];
@@ -521,7 +633,7 @@ function vTask(m){
   <div class="btns"><button class="ok" ${cv.running?'disabled':''} onclick="runTask(true)">${cv.running?'⏳ Компилирую…':'✅ Проверить'}</button><button class="sec" ${cv.running?'disabled':''} onclick="runTask(false)">▶ Запустить</button></div>
   <input id="stdin" style="margin-top:8px" placeholder="Ввод для «Запустить» (необязательно)" value="${esc(cv.stdin||'')}">
   <div class="row" style="margin-top:8px"><button class="ghost" onclick="cv.showHint=!cv.showHint;render()">💡 ${cv.showHint?'Скрыть подсказку':'Подсказка'}</button><span class="sp"></span><button class="ghost" onclick="resetCode()">↺ Заготовка</button></div>
-  ${cv.showHint?`<div class="why"><code>${esc(t.h)}</code></div>`:''}${resView()}</div>`;
+  ${cv.showHint?`<div class="why"><code>${esc(t.h)}</code></div>`:(cv.fails>=2?`<div class="why">🤔 Не получается уже ${cv.fails} раза? Это нормально. Открой подсказку или вернись к упражнениям темы.</div>`:'')}${resView()}</div>`;
   return h;
 }
 function resView(){
@@ -548,6 +660,8 @@ function vMe(){
   h+=`<div class="card"><h3>📅 Календарь занятий</h3><div class="heat">${cells}</div><div class="small" style="margin-top:6px">Ярче — больше занимался. Синий — день спасён заморозкой.</div></div>`;
   const wk=[0,0]; for(let i=0;i<14;i++){ const kk=addDays(t,-i); if(S.days[kk]) wk[i<7?0:1]+=learnXp(kk); }
   h+=`<div class="card"><div class="row"><div class="sp"><h3 style="margin:0">📈 За 7 дней: ${wk[0]} очков знаний</h3></div><div class="small">${wk[1]?(wk[0]>=wk[1]?'▲ +':'▼ ')+Math.round((wk[0]-wk[1])/wk[1]*100)+'%':''}</div></div></div>`;
+  h+=`<div class="card"><h3>🎨 Оформление</h3><div class="themes">${THEMES.map(t=>`<button class="${(S.set.theme||'night')===t[0]?'on':''}" style="background:${t[2]}" onclick="S.set.theme='${t[0]}';applyTheme();sfx('tap');commit()">${t[1]}</button>`).join('')}</div>
+  <div class="row" style="margin-top:14px"><span class="sp">🔔 Звуки</span><label class="switch"><input type="checkbox" ${S.set.sfx?'checked':''} onchange="S.set.sfx=this.checked;save();if(this.checked)sfx('ok')"><span></span></label></div></div>`;
   h+=`<div class="card"><h3>🎯 Цель дня</h3><div class="goalset">${GOALS.map(g=>`<button class="${S.goal===g[0]?'on':''}" onclick="S.goal=${g[0]};commit()"><b>${g[0]}</b>${g[1]}<br><span style="opacity:.8">${g[2]}</span></button>`).join('')}</div></div>`;
   h+=`<div class="card"><h3>Достижения ${got.length}/${ACHS.length}</h3><div class="achs">${ACHS.map(a=>`<div class="ach ${got.includes(a[0])?'':'off'}"><span class="e">${a[1]}</span>${a[2]}</div>`).join('')}</div></div>`;
   const jk=Object.keys(S.journal).sort().reverse().slice(0,15);
@@ -572,12 +686,13 @@ function boot(){
   initContent();
   let local=null; try{ local=JSON.parse(localStorage.getItem('rost')||'null'); }catch(e){}
   if(local) S=migrate(local);
+  applyTheme();
   if(!S.seen.init){ S.seen.init=1; S.seen.lvl=level(xpTotal()).lvl; S.seen.ach=achieved().map(a=>a.id); }
   applyFreeze(); render();               // показываем сразу, без ожидания сети
   window.TG_READY.then(async w=>{
     if(w){ tg=w; inTg=!!tg.initData; try{ tg.ready(); tg.expand(); tg.setHeaderColor&&tg.setHeaderColor('#0b1020'); tg.setBackgroundColor&&tg.setBackgroundColor('#0b1020'); tg.BackButton.onClick(back); }catch(e){}
       cloud=(inTg&&tg.CloudStorage&&tg.isVersionAtLeast('6.9'))?tg.CloudStorage:null; canConfirm=inTg&&tg.isVersionAtLeast('6.2');
-      const tc=await loadTgCloud(); if(tc){ S=migrate(merge(S,tc)); queue=null; render(); } Sync.tok=localStorage.getItem('rost_tok')||''; }
+      const tc=await loadTgCloud(); if(tc){ S=migrate(merge(S,tc)); MEMO={}; CMAP=null; queue=null; applyTheme(); render(); } Sync.tok=localStorage.getItem('rost_tok')||''; }
     if(Sync.tok) syncNow(true);
   });
 }
