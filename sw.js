@@ -1,7 +1,7 @@
 ﻿// Офлайн и быстрый запуск: сразу отдаём из кэша, а свежую версию тихо скачиваем в фоне.
 // При изменении файлов увеличить номер версии.
-const CACHE = 'rost-v7';
-const FILES = ['./', './index.html', './words.js', './cpp.js', './cpp_lessons.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+const CACHE = 'rost-v8';
+const FILES = ['./', './index.html', './words.js', './cpp.js', './cpp_lessons.js', './examples.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

@@ -21,6 +21,7 @@ window.TG_READY = new Promise(function(res){
 <script src="words.js" defer></script>
 <script src="cpp.js" defer></script>
 <script src="cpp_lessons.js" defer></script>
+<script src="examples.js" defer></script>
 <style>
 :root{--bg:#0b1020;--card:#141a2e;--card2:#1b2340;--line:#232c4d;--tx:#eef1ff;--hint:#8b93b8;--acc:#7c5cff;--acc2:#4cc9f0;--ok:#22c55e;--bad:#ef4444;--warn:#f59e0b;--ice:#60a5fa;--grad:linear-gradient(135deg,#7c5cff 0%,#4cc9f0 100%);--navbg:rgba(11,16,32,.92);--glow:rgba(76,201,240,.55)}
 html[data-theme=light]{--bg:#f3f5fb;--card:#ffffff;--card2:#eef1f8;--line:#e2e6f0;--tx:#161b2e;--hint:#68708c;--navbg:rgba(255,255,255,.92)}
@@ -214,6 +215,9 @@ nav a.on span{transform:translateY(-1px) scale(1.12)}
 nav a span{transition:transform .2s}
 nav a.on:before{content:"";position:absolute;top:-8px;left:30%;right:30%;height:3px;border-radius:0 0 3px 3px;background:var(--grad)}
 .sgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.gap{display:inline-block;min-width:70px;border-bottom:2px solid var(--acc2);margin:0 2px}
+.hlw{color:var(--acc2)}
+.exs{font-size:15px;margin-top:12px;font-style:italic;color:var(--tx);opacity:.92;cursor:pointer}
 </style>
 </head>
 <body>
@@ -222,7 +226,7 @@ nav a.on:before{content:"";position:absolute;top:-8px;left:30%;right:30%;height:
 <div id="toast"></div>
 <script>
 "use strict";
-const VERSION='5.1';
+const VERSION='5.2';
 let tg=null, inTg=false, cloud=null, canConfirm=false;
 const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone===true;
 /* Звуки: синтезируем на лету, без файлов */
@@ -253,7 +257,7 @@ function initContent(){
 }
 
 /* ================= Состояние ================= */
-function defState(){ return {v:4, ts:0, goal:60, days:{}, srs:{}, decksOn:['core','phrases','tech','cppt','gost'], custom:[], del:[], journal:{}, freezes:1, cpp:{quiz:{},solved:{},code:{},read:{},prac:{},expl:{},wrong:{}}, set:{newPerDay:10,dir:'mix',sound:true,sfx:true,theme:'night',learnFirst:true,typing:true,smart:true,ankiV:1}, seen:{lvl:1,ach:[],init:0,fr:''}, habits:[], goals:[], diary:{}}; }
+function defState(){ return {v:4, ts:0, goal:60, days:{}, srs:{}, decksOn:['core','phrases','tech','cppt','gost'], custom:[], del:[], journal:{}, freezes:1, cpp:{quiz:{},solved:{},code:{},read:{},prac:{},expl:{},wrong:{}}, set:{newPerDay:10,dir:'mix',sound:true,sfx:true,theme:'night',learnFirst:true,typing:true,smart:true,cloze:true,listen:true,ankiV:1}, seen:{lvl:1,ach:[],init:0,fr:''}, habits:[], goals:[], diary:{}}; }
 let S=defState();
 function dkey(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function today(){ return dkey(new Date()); }
@@ -357,7 +361,7 @@ function activeDecks(){ return allDecks().filter(d=>d.custom||S.decksOn.includes
 let CMAP=null;
 function cardById(id){ if(!CMAP){ CMAP={}; allDecks().forEach(d=>d.cards.forEach(c=>{ CMAP[c.id]=c; })); } return CMAP[id]||null; }
 function deckStats(d){ const t=dayNum(today()); let nw=0,due=0,mat=0; d.cards.forEach(c=>{ const s=S.srs[c.id]; if(!s) nw++; else { if(s[2]<=t) due++; if(s[0]>=21) mat++; } }); return {nw,due,mat,total:d.cards.length}; }
-let queue=null, show=false, sessionDone=0, dirRev=false;
+let queue=null, show=false, sessionDone=0, dirRev=false, cmode='fwd';
 function buildQueue(){
   const t=dayNum(today()), d=day(), decks=activeDecks(), due=[];
   decks.forEach(dk=>dk.cards.forEach(c=>{ const s=S.srs[c.id]; if(s&&s[2]<=t) due.push([s[2],c.id]); }));
@@ -367,7 +371,14 @@ function buildQueue(){
   const per=decks.map(dk=>dk.cards.filter(c=>!S.srs[c.id]).map(c=>c.id)); const mix=[]; let i=0; while(mix.length<room&&per.some(p=>p.length)){ const p=per[i%per.length]; if(p.length) mix.push(p.shift()); i++; }
   queue=due.map(x=>x[1]); mix.forEach((id,j)=>queue.splice(Math.min(queue.length,j*3+2),0,id)); pickDir();
 }
-function pickDir(){ const c=queue&&queue[0]?cardById(queue[0]):null; const s=c&&S.srs[c.id]; dirRev=!!(c&&c.en&&(S.set.dir==='rev'||(S.set.dir==='mix'&&s&&s[3]>=2&&Math.random()<.5))); }
+function exFor(c){ return c&&c.en&&window.ROST_EX?window.ROST_EX[c.f]||null:null; }
+// Какое задание дать по карточке: узнать (EN→RU), вспомнить (RU→EN), вставить слово в предложение, написать на слух
+function pickDir(){ const c=queue&&queue[0]?cardById(queue[0]):null; const s=c&&S.srs[c.id]; cmode='fwd';
+  if(c&&c.en&&s){ const o=[]; if(S.set.dir!=='rev') o.push('fwd'); if(S.set.dir==='rev'||(S.set.dir==='mix'&&s[3]>=2)) o.push('rev');
+    if(S.set.cloze&&exFor(c)&&s[3]>=1) o.push('cloze'); if(S.set.listen&&('speechSynthesis' in window)&&s[3]>=2&&/^[A-Za-z]/.test(c.f)) o.push('listen');
+    cmode=o[Math.floor(Math.random()*o.length)]||'fwd'; }
+  else if(c&&c.en&&S.set.dir==='rev') cmode='rev';
+  dirRev=cmode==='rev'; if(cmode==='listen') setTimeout(()=>speak(c.f),350); }
 function dueCount(){ if(!queue) buildQueue(); return queue.length; }
 function ivLabel(d){ if(d<0) return d>=-3?'~1 мин':'~5 мин'; if(d===0) return 'сейчас'; if(d<30) return d+' дн'; if(d<365) return Math.round(d/30)+' мес'; return (d/365).toFixed(1)+' г'; }
 /* Интервальные повторения (как в Anki, SM-2 + шаги изучения):
@@ -404,12 +415,14 @@ function grade(g){
   queue.shift(); if(r.rq) queue.splice(Math.min(queue.length,r.rq),0,id);
   if(r.lapse&&lapses===6) toast('🩹 Это слово даётся трудно — придумай к нему ассоциацию или свою фразу');
   show=false; typed=null; pickDir(); sfx(g>=3?'tap':'flip'); haptic(); commit();
-  const nc=queue[0]&&cardById(queue[0]); if(nc&&S.set.sound&&nc.en&&!dirRev) setTimeout(()=>speak(nc.f),250);
+  const nc=queue[0]&&cardById(queue[0]); if(nc&&S.set.sound&&nc.en&&cmode==='fwd') setTimeout(()=>speak(nc.f),250);
 }
 let voice=null;
-function speak(text){ try{ if(!('speechSynthesis' in window)) return; speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); u.lang='en-US'; u.rate=.9; if(!voice){ const vs=speechSynthesis.getVoices(); voice=vs.find(v=>/^en(-|_)US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; } if(voice) u.voice=voice; speechSynthesis.speak(u); }catch(e){} }
+function speak(text,rate){ try{ if(!('speechSynthesis' in window)) return; speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); u.lang='en-US'; u.rate=rate||.9; if(!voice){ const vs=speechSynthesis.getVoices(); voice=vs.find(v=>/^en(-|_)US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; } if(voice) u.voice=voice; speechSynthesis.speak(u); }catch(e){} }
 if('speechSynthesis' in window) speechSynthesis.onvoiceschanged=()=>{ voice=null; };
-function speakCur(){ const c=queue&&queue[0]&&cardById(queue[0]); if(c&&c.en) speak(c.f); }
+function speakCur(slow){ const c=queue&&queue[0]&&cardById(queue[0]); if(c&&c.en) speak(c.f,slow?.55:.9); }
+function speakEx(){ const c=queue&&queue[0]&&cardById(queue[0]); const e=exFor(c); if(e) speak(e,.85); }
+function exHtml(c,gap){ const e=exFor(c); if(!e) return ''; const re=new RegExp('(^|[^A-Za-z-])('+c.f+')(?![A-Za-z-])','i'); return esc(e.replace(re,'$1\u0001$2\u0002')).replace(/\u0001([^\u0002]*)\u0002/,gap?'<span class="gap">&nbsp;</span>':'<b class="hlw">$1</b>'); }
 // Новое слово: сначала знакомство (слово + перевод + звук), проверка — через пару карточек
 function learnNew(){ const id=queue[0]; if(!id||S.srs[id]) return; const tn=dayNum(today()), d=day(); S.srs[id]=[0,250,tn,0,0,Date.now(),0]; LSTEP[id]=0; d.nw=(d.nw||0)+1; queue.shift(); queue.splice(Math.min(queue.length,3),0,id); show=false; typed=null; pickDir(); sfx('flip'); commit(); const nc=queue[0]&&cardById(queue[0]); if(nc&&S.set.sound&&nc.en) setTimeout(()=>speak(nc.f),250); }
 let typed=null;
@@ -614,12 +627,17 @@ function vCards(){
     let stage=''; if(deck&&deck.core){ const idx=deck.cards.findIndex(x=>x.id===id); stage=` · ступень ${Math.floor(idx/250)+1}, слово №${idx+1}`; }
     h+=`<div class="row small"><span class="sp">${deck?deck.em+' '+esc(deck.name):''}${stage}</span>${isNew?'<span class="tag n">новая</span>':(s[4]||0)>=6?'<span class="tag" style="color:var(--warn)">🩹 трудная</span>':s[0]===0?'<span class="tag n">проверка</span>':'<span class="tag r">повтор</span>'}</div>`;
     if(isNew && S.set.learnFirst){
-      h+=`<div class="flash" style="cursor:default"><div class="small">🆕 Новое — запомни</div><div class="w1 ${code?'code':''}" style="margin-top:8px;${fs(c.f)}">${esc(c.f)}</div><div class="w2" style="${fs(c.b)}">${esc(c.b)}</div>${c.en?`<button class="speak" onclick="speakCur()">🔊</button>`:''}</div>
+      h+=`<div class="flash" style="cursor:default"><div class="small">🆕 Новое — запомни</div><div class="w1 ${code?'code':''}" style="margin-top:8px;${fs(c.f)}">${esc(c.f)}</div><div class="w2" style="${fs(c.b)}">${esc(c.b)}</div>${exFor(c)?`<div class="exs" onclick="speakEx()">💬 ${exHtml(c)} 🔊</div>`:''}${c.en?`<button class="speak" onclick="speakCur()">🔊</button>`:''}</div>
       <button class="w" onclick="learnNew()">Запомню → проверю позже</button><button class="ghost w" style="margin-top:6px" onclick="grade(4)">Я это уже знаю</button>`;
     } else {
-      const front=dirRev?c.b:c.f, back=dirRev?c.f:c.b, typing=dirRev&&S.set.typing&&c.en;
-      h+=`<div class="flash" onclick="${show||typing?'':'show=true;sfx(\'flip\');render()'}"><div class="w1 ${code?'code':''}" style="${fs(front)}">${esc(front)}</div>${show?`<div class="w2" style="${fs(back)}">${esc(back)}</div>`:''}${typed?`<div class="typed">${typed.ok?'✅ Верно!':'❌ Ты написал: <b>'+esc(typed.v||'—')+'</b>'}</div>`:''}${c.en&&(show||!dirRev)?`<button class="speak" onclick="event.stopPropagation();speakCur()">🔊</button>`:''}</div>`;
-      if(!show&&typing) h+=`<input id="tans" placeholder="Напиши по-английски" autocomplete="off" autocapitalize="off" spellcheck="false" onkeydown="if(event.key==='Enter')checkTyped()"><div class="btns"><button onclick="checkTyped()">Проверить</button><button class="sec" onclick="show=true;render()">Не знаю</button></div>`;
+      const cl=cmode==='cloze', ls=cmode==='listen', typing=(dirRev&&S.set.typing&&c.en)||cl||ls;
+      const front=(cl||ls)?'':dirRev?c.b:c.f, back=(cl||ls)?c.f:dirRev?c.f:c.b;
+      const fh=ls?`<div class="small">🎧 Послушай и напиши слово</div><div class="row" style="justify-content:center;gap:14px;margin-top:10px"><button class="speak" style="margin:0;width:64px;height:64px;font-size:28px" onclick="event.stopPropagation();speakCur()">🔊</button><button class="speak" style="margin:0" onclick="event.stopPropagation();speakCur(1)">🐢</button></div>`
+        :cl?`<div class="small">✏️ Вставь пропущенное слово</div><div class="exs" style="font-style:normal;font-size:19px;margin-top:10px">${exHtml(c,!show)}</div><div class="small" style="margin-top:8px">подсказка: ${esc(c.b)}</div>`
+        :`<div class="w1 ${code?'code':''}" style="${fs(front)}">${esc(front)}</div>`;
+      const after=show?`<div class="w2" style="${fs(back)}">${esc(back)}${(cl||ls)?` <span style="color:var(--hint);font-weight:500;font-size:15px">— ${esc(c.b)}</span>`:''}</div>${!cl&&exFor(c)?`<div class="exs" onclick="event.stopPropagation();speakEx()">💬 ${exHtml(c)} 🔊</div>`:''}`:'';
+      h+=`<div class="flash" onclick="${show||typing?'':'show=true;sfx(\'flip\');render()'}">${fh}${after}${typed?`<div class="typed">${typed.ok?'✅ Верно!':'❌ Ты написал: <b>'+esc(typed.v||'—')+'</b>'}</div>`:''}${c.en&&!ls&&(show||cmode==='fwd')?`<button class="speak" onclick="event.stopPropagation();${cl&&show?'speakEx()':'speakCur()'}">🔊</button>`:''}</div>`;
+      if(!show&&typing) h+=`<input id="tans" placeholder="${ls?'Напиши, что услышал':cl?'Какое слово пропущено?':'Напиши по-английски'}" autocomplete="off" autocapitalize="off" spellcheck="false" onkeydown="if(event.key==='Enter')checkTyped()"><div class="btns"><button onclick="checkTyped()">Проверить</button><button class="sec" onclick="show=true;render()">Не знаю</button></div>`;
       else h+=show?`<div class="grade">${[['bad','Снова',1],['warn','Трудно',2],['ok','Хорошо',3],['','Легко',4]].map(b=>`<button class="${b[0]}" onclick="grade(${b[2]})">${b[1]}<small>${ivLabel(nextIv(s,b[2]))}</small></button>`).join('')}</div>`:`<button class="w" onclick="show=true;sfx('flip');render()">Показать ответ</button>`;
     } }
   h+=`</div><div class="small" style="margin:-2px 6px 12px">«Снова» — не вспомнил, «Трудно» — с трудом, «Хорошо» — вспомнил, «Легко» — сразу. Чем лучше знаешь, тем реже карточка попадается. Каждая карточка: +1 очко (новая +2).</div>`;
@@ -639,6 +657,8 @@ function vDecks(){
   <div class="row"><span class="sp">🔊 Озвучивать английские слова</span><label class="switch"><input type="checkbox" ${S.set.sound?'checked':''} onchange="S.set.sound=this.checked;save()"><span></span></label></div>
   <div class="row" style="margin-top:12px"><span class="sp">🆕 Сначала знакомить с новым словом<div class="small">Показать слово с переводом, проверить через пару карточек</div></span><label class="switch"><input type="checkbox" ${S.set.learnFirst?'checked':''} onchange="S.set.learnFirst=this.checked;save();render()"><span></span></label></div>
   <div class="row" style="margin-top:12px"><span class="sp">⌨️ Печатать ответ (RU → EN)<div class="small">Работает в режимах «RU → EN» и «Вперемешку» — так слово запоминается крепче</div></span><label class="switch"><input type="checkbox" ${S.set.typing?'checked':''} onchange="S.set.typing=this.checked;save();render()"><span></span></label></div>
+  <div class="row" style="margin-top:12px"><span class="sp">✏️ Слово в предложении<div class="small">Иногда вместо карточки — фраза с пропуском: впиши слово. Учит, как слово живёт в речи</div></span><label class="switch"><input type="checkbox" ${S.set.cloze?'checked':''} onchange="S.set.cloze=this.checked;pickDir();save();render()"><span></span></label></div>
+  <div class="row" style="margin-top:12px"><span class="sp">🎧 На слух<div class="small">Слово звучит — напиши, что услышал (🐢 — медленно). Тренирует понимание речи</div></span><label class="switch"><input type="checkbox" ${S.set.listen?'checked':''} onchange="S.set.listen=this.checked;pickDir();save();render()"><span></span></label></div>
   <div class="row" style="margin-top:12px"><span class="sp">⚖️ Умная нагрузка<div class="small">Если накопилось много повторений — новых слов меньше, пока не разгребёшь. Так не бросишь от перегруза</div></span><label class="switch"><input type="checkbox" ${S.set.smart?'checked':''} onchange="S.set.smart=this.checked;queue=null;save();render()"><span></span></label></div>
   ${det('howsrs','❓ Как это работает',`<div class="small" style="line-height:1.55">• Новое слово: знакомство → проверка через ~1 мин → ещё раз через ~5 мин → завтра. Три встречи в первый день — так слово цепляется.<br>• Дальше интервал растёт: 1 → 3 → 8 → 20 дней… Карточка приходит ровно тогда, когда начинаешь забывать.<br>• «Снова» — карточка вернётся через минуту, а потом не с нуля, а с четверти прежнего интервала.<br>• «Вперемешку» + печатать ответ: сначала узнаёшь слово (EN→RU), а когда оно закрепилось — вспоминаешь сам (RU→EN). Вспоминать самому — самый сильный способ запомнить.<br>• Честно жми «Снова», если не вспомнил: обман только замедлит.<br>• Лучше понемногу каждый день, чем много раз в неделю.</div>`,'sec')}</div>`;
   return h;
@@ -657,8 +677,8 @@ function addCard(){ const dk=S.custom.find(d=>d.id===editDeck); const f=document
 function bulkAdd(){ const dk=S.custom.find(d=>d.id===editDeck); if(!dk) return; let n=0; document.getElementById('bulk').value.split('\n').forEach((l,i)=>{ const p=l.split('|'); if(p.length<2) return; const f=p[0].trim(), b=p.slice(1).join('|').trim(); if(!f||!b) return; dk.cards.push({id:dk.id+':'+Date.now().toString(36)+i,f,b,en:/^[a-z][a-z \-']*$/i.test(f)}); n++; }); queue=null; toast('Добавлено карточек: '+n); commit(); }
 function delCard(id){ const dk=S.custom.find(d=>d.id===editDeck); if(!dk) return; dk.cards=dk.cards.filter(c=>c.id!==id); S.del.push(id); delete S.srs[id]; queue=null; commit(); }
 function delDeck(){ const dk=S.custom.find(d=>d.id===editDeck); if(!dk) return; ask('Удалить колоду «'+dk.name+'» и все её карточки?',()=>{ S.custom=S.custom.filter(d=>d.id!==dk.id); S.del.push(dk.id); dk.cards.forEach(c=>{ S.del.push(c.id); delete S.srs[c.id]; }); editDeck=null; queue=null; commit(); }); }
-function optimalOn(){ const t=S.set; return t.dir==='mix'&&t.typing&&t.learnFirst&&t.sound&&t.smart&&[10,15].includes(t.newPerDay); }
-function setOptimal(){ Object.assign(S.set,{dir:'mix',typing:true,learnFirst:true,sound:true,smart:true}); if(![10,15].includes(S.set.newPerDay)) S.set.newPerDay=10; queue=null; toast('🧠 Оптимальные настройки включены'); haptic('ok'); commit(); }
+function optimalOn(){ const t=S.set; return t.cloze&&t.listen&&t.dir==='mix'&&t.typing&&t.learnFirst&&t.sound&&t.smart&&[10,15].includes(t.newPerDay); }
+function setOptimal(){ Object.assign(S.set,{dir:'mix',typing:true,learnFirst:true,sound:true,smart:true,cloze:true,listen:true}); if(![10,15].includes(S.set.newPerDay)) S.set.newPerDay=10; queue=null; toast('🧠 Оптимальные настройки включены'); haptic('ok'); commit(); }
 function retention(days){ let ok=0,n=0; for(let i=0;i<days;i++){ const d=S.days[addDays(today(),-i)]; if(d){ ok+=d.ok||0; n+=d.rv||0; } } return n?{p:Math.round(ok/n*100),n}:null; }
 function vCardStats(){
   const t=dayNum(today()), vals=Object.values(S.srs), fc=[]; for(let i=1;i<=7;i++) fc.push(vals.filter(s=>s[2]===t+i).length);
