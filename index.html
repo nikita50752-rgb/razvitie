@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Рост — саморазвитие</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{
+  --bg:var(--tg-theme-bg-color,#17212b);
+  --bg2:var(--tg-theme-secondary-bg-color,#0e1621);
+  --tx:var(--tg-theme-text-color,#f5f5f5);
+  --hint:var(--tg-theme-hint-color,#8a96a3);
+  --acc:var(--tg-theme-button-color,#5288c1);
+  --acctx:var(--tg-theme-button-text-color,#fff);
+  --ok:#3fb950;--fire:#ff8a00;--bad:#e5534b;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font:15px/1.4 -apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg2);color:var(--tx);padding-bottom:78px}
+#app{max-width:560px;margin:0 auto;padding:12px}
+.card{background:var(--bg);border-radius:16px;padding:14px;margin-bottom:12px}
+h2{margin:0 0 10px;font-size:18px}
+h3{margin:0 0 8px;font-size:15px}
+.hint{color:var(--hint);font-size:13px}
+.row{display:flex;align-items:center;gap:10px}
+.sp{flex:1}
+.top{display:flex;gap:8px;margin-bottom:12px}
+.pill{flex:1;background:var(--bg);border-radius:14px;padding:10px;text-align:center}
+.pill b{display:block;font-size:20px}
+.bar{height:10px;background:var(--bg2);border-radius:6px;overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:6px;transition:width .3s}
+.bar.ok i{background:var(--ok)}
+.habit{display:flex;align-items:center;gap:10px;padding:10px;border-radius:12px;background:var(--bg2);margin-bottom:8px;cursor:pointer;user-select:none}
+.habit .em{font-size:22px;width:30px;text-align:center}
+.habit .chk{width:26px;height:26px;border-radius:50%;border:2px solid var(--hint);display:flex;align-items:center;justify-content:center;font-size:15px}
+.habit.done{opacity:.75}
+.habit.done .chk{background:var(--ok);border-color:var(--ok);color:#fff}
+.habit.done .nm{text-decoration:line-through}
+.small{font-size:12px;color:var(--hint)}
+button{font:inherit;border:0;border-radius:12px;padding:10px 14px;background:var(--acc);color:var(--acctx);cursor:pointer}
+button.sec{background:var(--bg2);color:var(--tx)}
+button.ok{background:var(--ok);color:#fff}
+button.bad{background:var(--bad);color:#fff}
+button.mini{padding:6px 10px;font-size:13px}
+button.w{width:100%}
+input,textarea{font:inherit;width:100%;padding:10px;border-radius:12px;border:1px solid transparent;background:var(--bg2);color:var(--tx);outline:none}
+input:focus,textarea:focus{border-color:var(--acc)}
+textarea{min-height:90px;resize:vertical}
+.flash{text-align:center;padding:18px 8px}
+.flash .w1{font-size:30px;font-weight:700}
+.flash .w2{font-size:20px;margin-top:10px;color:var(--ok)}
+.btns{display:flex;gap:8px;margin-top:12px}
+.btns>*{flex:1}
+.moods{display:flex;justify-content:space-between;margin:8px 0}
+.moods span{font-size:30px;padding:6px;border-radius:12px;cursor:pointer;opacity:.45}
+.moods span.on{opacity:1;background:var(--bg2)}
+.chart{display:flex;align-items:flex-end;gap:4px;height:70px;margin-top:6px}
+.chart div{flex:1;background:var(--acc);border-radius:4px 4px 0 0;min-height:3px}
+.entry{border-top:1px solid var(--bg2);padding:8px 0}
+.achs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.ach{background:var(--bg2);border-radius:12px;padding:8px 4px;text-align:center;font-size:11px}
+.ach .e{font-size:24px;display:block}
+.ach.off{opacity:.3;filter:grayscale(1)}
+.lvl{font-size:44px;font-weight:800;text-align:center}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--bg);border-top:1px solid var(--bg2);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+nav a{flex:1;text-align:center;font-size:11px;color:var(--hint);text-decoration:none;cursor:pointer}
+nav a span{display:block;font-size:22px}
+nav a.on{color:var(--acc)}
+#toast{position:fixed;left:50%;top:14px;transform:translateX(-50%) translateY(-120px);background:var(--acc);color:var(--acctx);padding:12px 18px;border-radius:14px;font-weight:600;transition:transform .35s;z-index:9;max-width:90%;text-align:center}
+#toast.show{transform:translateX(-50%) translateY(0)}
+.q{font-size:16px;font-weight:600;margin:6px 0}
+.ans{background:var(--bg2);border-radius:12px;padding:10px;margin-top:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+</style>
+</head>
+<body>
+<div id="app"><div class="card flash hint">Загрузка…</div></div>
+<nav id="nav"></nav>
+<div id="toast"></div>
+<script>
+"use strict";
+const tg = window.Telegram && window.Telegram.WebApp;
+if (tg) { try { tg.ready(); tg.expand(); } catch (e) {} }
+const cloud = (tg && tg.CloudStorage && tg.isVersionAtLeast && tg.isVersionAtLeast('6.9')) ? tg.CloudStorage : null;
+function haptic(t){ try{ tg && tg.HapticFeedback && (t==='ok'?tg.HapticFeedback.notificationOccurred('success'):tg.HapticFeedback.impactOccurred('light')); }catch(e){} }
+
+/* ---------- Данные ---------- */
+const DEFAULT_HABITS = [
+  {id:'sport', em:'💪', name:'Зарядка или спорт 15 мин', xp:15},
+  {id:'water', em:'💧', name:'Выпить 2 литра воды', xp:5},
+  {id:'read',  em:'📖', name:'Читать 20 минут', xp:10},
+  {id:'en',    em:'🇬🇧', name:'Английский: 10 карточек', xp:15, auto:'en'},
+  {id:'study', em:'📐', name:'Вопрос дня по черчению', xp:10, auto:'q'},
+  {id:'money', em:'💰', name:'Отложить деньги на цель', xp:5, auto:'money'},
+  {id:'diary', em:'📝', name:'Запись в дневник', xp:5, auto:'diary'},
+  {id:'phone', em:'📵', name:'Час без телефона перед сном', xp:10},
+  {id:'sleep', em:'😴', name:'Лечь спать до 00:00', xp:5}
+];
+const WORDS = [["engineer","инженер"],["drawing","чертёж"],["measurement","измерение"],["tolerance","допуск"],["accuracy","точность"],["device","устройство"],["tool","инструмент"],["design","конструкция; проектировать"],["surface","поверхность"],["thread","резьба"],["bolt","болт"],["nut","гайка"],["washer","шайба"],["shaft","вал"],["bearing","подшипник"],["gear","шестерня"],["spring","пружина"],["bracket","кронштейн"],["hole","отверстие"],["depth","глубина"],["width","ширина"],["length","длина"],["thickness","толщина"],["diameter","диаметр"],["scale","масштаб"],["section","сечение"],["view","вид"],["assembly","сборка"],["component","деталь, компонент"],["material","материал"],["steel","сталь"],["copper","медь"],["wire","провод"],["circuit","электрическая цепь"],["current","ток"],["voltage","напряжение"],["resistance","сопротивление"],["power","мощность"],["battery","батарея, аккумулятор"],["switch","переключатель"],["sensor","датчик"],["signal","сигнал"],["input","вход"],["output","выход"],["software","программы, ПО"],["hardware","оборудование, «железо»"],["reliable","надёжный"],["efficient","эффективный"],["require","требовать"],["provide","обеспечивать, предоставлять"],["achieve","достигать"],["improve","улучшать"],["maintain","обслуживать, поддерживать"],["repair","ремонтировать"],["failure","отказ, поломка"],["safety","безопасность"],["requirement","требование"],["approach","подход"],["solution","решение"],["experiment","эксперимент"],["research","исследование"],["evidence","доказательство"],["frequency","частота"],["pressure","давление"],["temperature","температура"],["weight","вес"],["load","нагрузка"],["force","сила"],["speed","скорость"],["increase","увеличивать"],["decrease","уменьшать"],["estimate","оценивать (примерно)"],["calculate","вычислять"],["average","средний"],["significant","значительный"],["purpose","цель, назначение"],["feature","особенность, функция"],["responsible","ответственный"],["deadline","крайний срок"],["schedule","расписание"],["colleague","коллега"],["skill","навык"],["experience","опыт"],["knowledge","знания"],["goal","цель"],["habit","привычка"],["effort","усилие"],["progress","прогресс"],["confident","уверенный"],["challenge","трудная задача, вызов"]];
+const QUESTIONS = [
+  ["Размер формата A4?","210 × 297 мм"],
+  ["Размер формата A3?","297 × 420 мм"],
+  ["Толщина сплошной толстой основной линии S?","от 0,5 до 1,4 мм (ГОСТ 2.303)"],
+  ["Толщина сплошной тонкой линии?","от S/3 до S/2"],
+  ["Какой линией рисуют осевые и центровые линии?","Штрихпунктирной тонкой"],
+  ["Какой линией показывают невидимый контур?","Штриховой"],
+  ["Какой линией показывают обрыв?","Сплошной волнистой"],
+  ["Назови масштабы уменьшения по ГОСТ 2.302.","1:2; 1:2,5; 1:4; 1:5; 1:10; 1:15; 1:20; 1:25; 1:40; 1:50…"],
+  ["Назови масштабы увеличения по ГОСТ 2.302.","2:1; 2,5:1; 4:1; 5:1; 10:1; 20:1; 40:1; 50:1; 100:1"],
+  ["Какие размеры шрифта есть по ГОСТ 2.304?","1,8; 2,5; 3,5; 5; 7; 10; 14; 20; 28; 40 (размер = высота заглавной буквы в мм)"],
+  ["Сколько от контура до первой размерной линии?","Не меньше 10 мм"],
+  ["Сколько между параллельными размерными линиями?","От 7 до 10 мм"],
+  ["На сколько выносная линия выходит за размерную?","На 1–5 мм"],
+  ["Сколько основных видов по ГОСТ 2.305 и какие?","Шесть: спереди (главный), сверху, слева, справа, снизу, сзади"],
+  ["Какой вид главный?","Вид спереди: он даёт самое полное представление о форме и размерах детали"],
+  ["Под каким углом штрихуют металл в разрезе?","45° к рамке или оси, тонкими линиями, шаг 1–10 мм"],
+  ["Чем разрез отличается от сечения?","На разрезе видно то, что в секущей плоскости И за ней. На сечении — только то, что в самой плоскости"],
+  ["Простой и сложный разрез — в чём разница?","Простой — одна секущая плоскость. Сложный — две и более (ступенчатый, ломаный)"],
+  ["Как совместить половину вида и половину разреза?","Если деталь симметрична, граница между ними — осевая (штрихпунктирная) линия"],
+  ["В каких единицах размеры на чертеже и пишут ли «мм»?","В миллиметрах, «мм» не пишут"],
+  ["Сколько раз ставят один и тот же размер?","Один раз на весь чертёж"],
+  ["Как обозначают фаску 2 мм под 45°?","2 × 45°"],
+  ["Знаки перед размерными числами: ⌀, R, □ — что значат?","⌀ — диаметр, R — радиус, □ — квадрат"],
+  ["Где основная надпись и её размер (форма 1)?","В правом нижнем углу, 185 × 55 мм (ГОСТ 2.104)"],
+  ["Поля рамки чертежа?","Слева 20 мм, сверху, справа и снизу по 5 мм"],
+  ["Как показывают тонкое ребро жёсткости в продольном разрезе?","Не штрихуют (показывают нерассечённым)"],
+  ["Как обозначают секущую плоскость?","Разомкнутой линией (толщина 1–1,5 S, штрихи 8–20 мм), стрелками направления взгляда и прописными буквами"],
+  ["Как пишут размерные числа на вертикальных размерных линиях?","Слева от линии, читаются снизу вверх (если повернуть лист вправо)"],
+  ["Наружная резьба: какой линией наружный и внутренний диаметр?","Наружный — сплошной основной, внутренний — сплошной тонкой"],
+  ["Углы осей в прямоугольной изометрии?","По 120° между осями; приведённые коэффициенты искажения равны 1"],
+  ["Что такое координирующие размеры?","Размеры, задающие положение элементов (отверстий, пазов) относительно баз или друг друга"],
+  ["Что такое размеры формы?","Размеры самого элемента: диаметр отверстия, длина и ширина паза, радиус скругления"]
+];
+const TITLES = ['Новичок','Ученик','Стажёр','Практик','Боец','Подмастерье','Мастер','Эксперт','Наставник','Магистр','Гуру','Легенда'];
+const INTERVALS = [0,1,2,4,8,16,32,64];
+const MOODS = ['😞','😕','😐','🙂','😄'];
+const PROMPTS = ['Что сегодня получилось?','Чему я сегодня научился?','За что я сегодня благодарен?','Что сделаю завтра лучше?','Что меня сегодня порадовало?'];
+
+function defState(){ return {v:1, ts:0, habits:JSON.parse(JSON.stringify(DEFAULT_HABITS)), days:{}, cards:{}, custom:[], goals:[], diary:{}, seen:{lvl:1, ach:[]}}; }
+let S = defState();
+
+/* ---------- Даты ---------- */
+function dkey(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function today(){ return dkey(new Date()); }
+function addDays(k,n){ const [y,m,d]=k.split('-').map(Number); return dkey(new Date(y,m-1,d+n)); }
+function dayNum(k){ const [y,m,d]=k.split('-').map(Number); return Math.round(Date.UTC(y,m-1,d)/864e5); }
+function day(k){ k=k||today(); if(!S.days[k]) S.days[k]={h:{},en:0,nw:0,q:null}; return S.days[k]; }
+function fmtDate(k){ const [y,m,d]=k.split('-').map(Number); return new Date(y,m-1,d).toLocaleDateString('ru-RU',{day:'numeric',month:'long',weekday:'short'}); }
+
+/* ---------- Хранилище: облако Telegram + запасная копия на устройстве ---------- */
+const CH = 3800;
+function cGet(keys){ return new Promise(r=>{ try{ cloud.getItems(keys,(e,v)=>r(e?null:v)); }catch(e){ r(null); } }); }
+function cSet(k,v){ return new Promise(r=>{ try{ cloud.setItem(k,v,(e,ok)=>r(!e)); }catch(e){ r(false); } }); }
+async function loadCloud(){
+  if(!cloud) return null;
+  const n = await cGet(['n']); if(!n || !n.n) return null;
+  const cnt = parseInt(n.n,10); const keys=[]; for(let i=0;i<cnt;i++) keys.push('c'+i);
+  const parts = await cGet(keys); if(!parts) return null;
+  try{ return JSON.parse(keys.map(k=>parts[k]||'').join('')); }catch(e){ return null; }
+}
+let saveTimer=null, saving=false, again=false;
+function save(){ S.ts=Date.now(); try{ localStorage.setItem('rost', JSON.stringify(S)); }catch(e){} clearTimeout(saveTimer); saveTimer=setTimeout(pushCloud,700); }
+async function pushCloud(){
+  if(!cloud) return; if(saving){ again=true; return; } saving=true;
+  const s = JSON.stringify(S); const cnt=Math.ceil(s.length/CH);
+  for(let i=0;i<cnt;i++) await cSet('c'+i, s.slice(i*CH,(i+1)*CH));
+  await cSet('n', String(cnt));
+  saving=false; if(again){ again=false; pushCloud(); }
+}
+async function load(){
+  let local=null; try{ local=JSON.parse(localStorage.getItem('rost')||'null'); }catch(e){}
+  const remote = await loadCloud();
+  let best = local; if(remote && (!local || (remote.ts||0) >= (local.ts||0))) best = remote;
+  if(best){ S = Object.assign(defState(), best); if(!S.seen) S.seen={lvl:1,ach:[]}; }
+  if(!S.seen.init){ S.seen.init=1; S.seen.lvl=level(xpTotal()).lvl; S.seen.ach=achieved().map(a=>a.id); }
+}
+
+/* ---------- Подсчёты ---------- */
+function doneCount(d){ return S.habits.filter(h=>d && d.h[h.id]).length; }
+function counted(k){ const d=S.days[k]; if(!d||!S.habits.length) return false; return doneCount(d) >= Math.ceil(S.habits.length/2); }
+function streak(){ let k=today(); if(!counted(k)) k=addDays(k,-1); let n=0; while(counted(k)){ n++; k=addDays(k,-1); } return n; }
+function bestStreak(){ const ks=Object.keys(S.days).sort(); if(!ks.length) return 0; let best=0,cur=0,k=ks[0]; const end=today(); let guard=0; while(k<=end && guard++<4000){ if(counted(k)){cur++; best=Math.max(best,cur);} else cur=0; k=addDays(k,1); } return best; }
+function habitStreak(id){ let k=today(); if(!(S.days[k]&&S.days[k].h[id])) k=addDays(k,-1); let n=0; while(S.days[k]&&S.days[k].h[id]){ n++; k=addDays(k,-1); } return n; }
+function xpTotal(){ let x=0; for(const k in S.days){ const d=S.days[k]; for(const id in d.h) x+=Number(d.h[id])||0; x+=d.en||0; if(d.q===1) x+=5; else if(d.q===0) x+=2; } return x; }
+function lvlXp(L){ return 50*(L-1)*L; }
+function level(x){ let L=1; while(x>=lvlXp(L+1)) L++; return {lvl:L, from:lvlXp(L), to:lvlXp(L+1), title:TITLES[Math.min(L-1,TITLES.length-1)]}; }
+function allCards(){ return WORDS.map((w,i)=>({id:'w'+i,en:w[0],ru:w[1]})).concat(S.custom.map(c=>({id:c.id,en:c.en,ru:c.ru}))); }
+function learned(){ return Object.values(S.cards).filter(c=>c.b>=3).length; }
+function stats(){
+  const ks=Object.keys(S.days);
+  return { streak:streak(), best:bestStreak(), lvl:level(xpTotal()).lvl, words:learned(),
+    diary:Object.keys(S.diary).length, goal:S.goals.some(g=>g.saved>=g.target&&g.target>0),
+    q:ks.filter(k=>S.days[k].q===1).length, any:ks.some(k=>doneCount(S.days[k])>0),
+    perfect:ks.some(k=>S.habits.length && doneCount(S.days[k])===S.habits.length) };
+}
+const ACHS = [
+  ['first','🌱','Первый шаг',s=>s.any],['perfect','💯','Идеальный день',s=>s.perfect],
+  ['s3','🔥','3 дня подряд',s=>s.best>=3],['s7','⚡','Неделя подряд',s=>s.best>=7],
+  ['s30','🏆','Месяц подряд',s=>s.best>=30],['s100','💎','100 дней',s=>s.best>=100],
+  ['w25','🇬🇧','25 слов',s=>s.words>=25],['w90','🎓','Все 90 слов',s=>s.words>=90],
+  ['q20','📐','20 вопросов',s=>s.q>=20],['d10','📝','10 записей',s=>s.diary>=10],
+  ['goal','💰','Цель достигнута',s=>s.goal],['l5','⭐','Уровень 5',s=>s.lvl>=5],
+  ['l10','🌟','Уровень 10',s=>s.lvl>=10]
+];
+function achieved(){ const s=stats(); return ACHS.filter(a=>a[3](s)).map(a=>({id:a[0],em:a[1],name:a[2]})); }
+
+/* ---------- Уведомления о росте ---------- */
+let toastQ=[], toastOn=false;
+function toast(t){ toastQ.push(t); if(!toastOn) nextToast(); }
+function nextToast(){ const t=toastQ.shift(); const el=document.getElementById('toast'); if(!t){toastOn=false;return;} toastOn=true; el.textContent=t; el.classList.add('show'); setTimeout(()=>{ el.classList.remove('show'); setTimeout(nextToast,400); },2300); }
+function checkGrowth(){
+  const L=level(xpTotal()); if(L.lvl>S.seen.lvl){ toast('⭐ Новый уровень '+L.lvl+' — '+L.title+'!'); haptic('ok'); }
+  S.seen.lvl=Math.max(S.seen.lvl,L.lvl);
+  for(const a of achieved()){ if(!S.seen.ach.includes(a.id)){ S.seen.ach.push(a.id); toast(a.em+' Достижение: '+a.name); haptic('ok'); } }
+}
+function setAuto(kind, on){ const h=S.habits.find(x=>x.auto===kind); if(!h) return; const d=day(); if(on) d.h[h.id]=h.xp; }
+function commit(){ checkGrowth(); save(); render(); }
+
+/* ---------- Экраны ---------- */
+let tab='today';
+const TABS=[['today','☀️','Сегодня'],['en','🇬🇧','Английский'],['money','💰','Деньги'],['diary','📝','Дневник'],['me','⭐','Я']];
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function go(t){ tab=t; window.scrollTo(0,0); render(); }
+function render(){
+  document.getElementById('nav').innerHTML = TABS.map(t=>`<a class="${t[0]===tab?'on':''}" onclick="go('${t[0]}')"><span>${t[1]}</span>${t[2]}</a>`).join('');
+  const v={today:vToday,en:vEn,money:vMoney,diary:vDiary,me:vMe}[tab];
+  document.getElementById('app').innerHTML=v();
+}
+function topPills(){
+  const L=level(xpTotal()), x=xpTotal();
+  return `<div class="top"><div class="pill"><b>🔥 ${streak()}</b><span class="small">дней подряд</span></div>
+  <div class="pill"><b>⭐ ${L.lvl}</b><span class="small">${esc(L.title)}</span></div>
+  <div class="pill"><b>${x}</b><span class="small">очков опыта</span></div></div>`;
+}
+
+/* Сегодня */
+let qShow=false;
+function vToday(){
+  const d=day(), n=doneCount(d), tot=S.habits.length, need=Math.ceil(tot/2);
+  const hr=new Date().getHours(); const hi = hr<5?'Доброй ночи':hr<12?'Доброе утро':hr<18?'Добрый день':'Добрый вечер';
+  let h=`<div class="card"><h2>${hi} 👋</h2><div class="hint">${fmtDate(today())}</div>
+  <div class="bar ${n>=need?'ok':''}"><i style="width:${tot?Math.round(n/tot*100):0}%"></i></div>
+  <div class="small">${n} из ${tot} · ${n>=need?'день засчитан, серия 🔥 продолжается!':'отметь ещё '+(need-n)+', чтобы засчитать день'}</div></div>`;
+  h+=topPills();
+  h+=`<div class="card"><h3>Привычки</h3>`+S.habits.map(x=>{ const on=!!d.h[x.id], st=habitStreak(x.id);
+    return `<div class="habit ${on?'done':''}" onclick="toggleHabit('${x.id}')"><span class="em">${esc(x.em)}</span>
+    <div class="sp"><div class="nm">${esc(x.name)}</div><div class="small">+${x.xp} очков${st?' · 🔥 '+st:''}${x.auto?' · отметится само':''}</div></div>
+    <span class="chk">${on?'✓':''}</span></div>`; }).join('')+`</div>`;
+  const qi = dayNum(today()) % QUESTIONS.length, q=QUESTIONS[qi];
+  h+=`<div class="card"><h3>📐 Вопрос дня по черчению</h3><div class="q">${esc(q[0])}</div>`;
+  if(d.q===null||d.q===undefined){
+    h+= qShow ? `<div class="ans">${esc(q[1])}</div><div class="btns"><button class="sec" onclick="answerQ(0)">Не знал</button><button class="ok" onclick="answerQ(1)">Знал ✅</button></div>`
+              : `<div class="small">Сначала ответь в уме, потом проверь себя.</div><div class="btns"><button onclick="qShow=true;render()">Показать ответ</button></div>`;
+  } else h+=`<div class="ans">${esc(q[1])}</div><div class="small" style="margin-top:6px">${d.q===1?'✅ Знал — отлично!':'Запомни, завтра будет новый вопрос.'}</div>`;
+  h+=`</div>`;
+  const due=queueSize();
+  h+=`<div class="card row"><div class="sp"><h3>🇬🇧 Английский</h3><div class="small">Сегодня повторено: ${d.en} · ждут: ${due}</div></div><button onclick="go('en')">Учить</button></div>`;
+  return h;
+}
+function toggleHabit(id){ const d=day(), h=S.habits.find(x=>x.id===id); if(!h) return; if(d.h[id]) delete d.h[id]; else { d.h[id]=h.xp; haptic(); } commit(); }
+function answerQ(v){ const d=day(); d.q=v; qShow=false; setAuto('q',true); haptic(v?'ok':''); commit(); }
+
+/* Английский: карточки с интервальным повторением */
+let queue=null, show=false;
+const NEW_PER_DAY=8;
+function buildQueue(){
+  const t=today(), d=day(); const cards=allCards();
+  const due=cards.filter(c=>S.cards[c.id] && S.cards[c.id].due<=t);
+  const fresh=cards.filter(c=>!S.cards[c.id]).slice(0, Math.max(0, NEW_PER_DAY-(d.nw||0)));
+  queue = due.concat(fresh).map(c=>c.id);
+}
+function queueSize(){ if(!queue) buildQueue(); return queue.length; }
+function vEn(){
+  if(!queue) buildQueue();
+  const d=day(), cards=allCards(), total=cards.length, l=learned(), inwork=Object.keys(S.cards).length-l;
+  let h=`<div class="top"><div class="pill"><b>${l}</b><span class="small">выучено</span></div><div class="pill"><b>${inwork}</b><span class="small">учу</span></div><div class="pill"><b>${d.en}</b><span class="small">сегодня</span></div></div>`;
+  h+=`<div class="card">`;
+  const id=queue[0], c=cards.find(x=>x.id===id);
+  if(!c){ h+=`<div class="flash"><div class="w1">🎉</div><h3>На сегодня всё!</h3><div class="hint">Новые слова и повторение — завтра. Слово считается выученным, когда ответишь правильно 3 раза в разные дни.</div></div>`; }
+  else {
+    const isNew=!S.cards[id];
+    h+=`<div class="small">${isNew?'🆕 новое слово':'🔁 повторение'} · осталось ${queue.length}</div>
+    <div class="flash"><div class="w1">${esc(c.en)}</div>${show?`<div class="w2">${esc(c.ru)}</div>`:''}</div>`;
+    h+= show ? `<div class="btns"><button class="bad" onclick="answer(0)">Не знал</button><button class="ok" onclick="answer(1)">Знал ✅</button></div>`
+             : `<button class="w" onclick="show=true;render()">Показать перевод</button>`;
+  }
+  h+=`</div><div class="small" style="margin:-4px 4px 12px">Всего слов: ${total}. За каждую карточку +1 очко, за 10 карточек в день отметится привычка 🇬🇧.</div>`;
+  h+=`<div class="card"><h3>➕ Добавить своё слово</h3><div class="grid2"><input id="nwEn" placeholder="english"><input id="nwRu" placeholder="перевод"></div>
+  <div class="btns"><button onclick="addWord()">Добавить</button></div></div>`;
+  return h;
+}
+function answer(ok){
+  const id=queue[0], t=today(), d=day(); if(!id) return;
+  let c=S.cards[id]; if(!c){ c=S.cards[id]={b:0,due:t}; d.nw=(d.nw||0)+1; }
+  d.en=(d.en||0)+1;
+  queue.shift();
+  if(ok){ c.b=Math.min(c.b+1, INTERVALS.length-1); c.due=addDays(t, INTERVALS[c.b]); }
+  else { c.b=0; c.due=t; queue.push(id); }
+  show=false; if(d.en>=10) setAuto('en',true); haptic(ok?'ok':''); commit();
+}
+function addWord(){ const en=document.getElementById('nwEn').value.trim(), ru=document.getElementById('nwRu').value.trim(); if(!en||!ru) return; const id='c'+Date.now(); S.custom.push({id,en,ru}); queue=null; toast('Слово добавлено: '+en); commit(); }
+
+/* Деньги */
+function money(n){ return Math.round(n).toLocaleString('ru-RU'); }
+function vMoney(){
+  let h=`<div class="card"><h2>💰 Мои цели</h2><div class="hint">Копи на то, чего хочешь. Каждое пополнение отмечает привычку 💰.</div></div>`;
+  if(!S.goals.length) h+=`<div class="card hint">Пока целей нет. Добавь первую ниже — например «Наушники, 15000».</div>`;
+  S.goals.forEach((g,i)=>{ const p=g.target?Math.min(100,Math.round(g.saved/g.target*100)):0;
+    h+=`<div class="card"><div class="row"><h3 class="sp">${esc(g.name)}${p>=100?' ✅':''}</h3><button class="sec mini" onclick="delGoal(${i})">✕</button></div>
+    <div class="bar ${p>=100?'ok':''}"><i style="width:${p}%"></i></div>
+    <div class="small">${money(g.saved)} из ${money(g.target)} · ${p}%${g.target>g.saved?' · осталось '+money(g.target-g.saved):''}</div>
+    <div class="row" style="margin-top:8px"><input id="g${i}" type="number" inputmode="decimal" placeholder="сумма"><button onclick="addMoney(${i},1)">+</button><button class="sec" onclick="addMoney(${i},-1)">−</button></div></div>`; });
+  h+=`<div class="card"><h3>➕ Новая цель</h3><input id="gName" placeholder="На что копишь?"><div style="height:8px"></div><input id="gT" type="number" inputmode="decimal" placeholder="Сколько нужно"><div class="btns"><button onclick="addGoal()">Добавить цель</button></div></div>`;
+  return h;
+}
+function addGoal(){ const n=document.getElementById('gName').value.trim(), t=parseFloat(document.getElementById('gT').value); if(!n||!(t>0)) return; S.goals.push({name:n,target:t,saved:0,log:[]}); commit(); }
+function addMoney(i,sign){ const v=parseFloat(document.getElementById('g'+i).value); if(!(v>0)) return; const g=S.goals[i]; const was=g.saved>=g.target; g.saved=Math.max(0,g.saved+sign*v); g.log.push([today(),sign*v]); if(sign>0) setAuto('money',true); if(!was&&g.saved>=g.target) toast('🎉 Цель «'+g.name+'» достигнута!'); haptic(); commit(); }
+function delGoal(i){ const f=()=>{ S.goals.splice(i,1); commit(); }; if(tg&&tg.showConfirm) tg.showConfirm('Удалить цель «'+S.goals[i].name+'»?',ok=>{ if(ok) f(); }); else if(confirm('Удалить цель?')) f(); }
+
+/* Дневник */
+let mood=null;
+function vDiary(){
+  const t=today(), e=S.diary[t]||{}; if(mood===null) mood=e.m||0;
+  const pr=PROMPTS[dayNum(t)%PROMPTS.length];
+  let h=`<div class="card"><h2>📝 Как прошёл день?</h2><div class="moods">${MOODS.map((m,i)=>`<span class="${mood===i+1?'on':''}" onclick="mood=${i+1};render()">${m}</span>`).join('')}</div>
+  <div class="small" style="margin-bottom:6px">${esc(pr)}</div><textarea id="dTx" placeholder="Пара предложений — этого хватит">${esc(e.t||'')}</textarea>
+  <div class="btns"><button onclick="saveDiary()">${S.diary[t]?'Обновить запись':'Сохранить'}</button></div></div>`;
+  const days=[]; for(let i=13;i>=0;i--){ const k=addDays(t,-i); days.push(S.diary[k]?S.diary[k].m:0); }
+  h+=`<div class="card"><h3>Настроение за 2 недели</h3><div class="chart">${days.map(m=>`<div style="height:${m?m*20:3}%;${m?'':'opacity:.25'}"></div>`).join('')}</div></div>`;
+  const ks=Object.keys(S.diary).sort().reverse().slice(0,30);
+  h+=`<div class="card"><h3>Записи</h3>${ks.length?ks.map(k=>`<div class="entry"><div class="small">${fmtDate(k)} ${MOODS[(S.diary[k].m||3)-1]}</div>${esc(S.diary[k].t)}</div>`).join(''):'<div class="hint">Здесь появятся твои записи.</div>'}</div>`;
+  return h;
+}
+function saveDiary(){ const tx=document.getElementById('dTx').value.trim(); if(!tx&&!mood) return; S.diary[today()]={m:mood||3,t:tx.slice(0,1500)}; setAuto('diary',true); toast('Запись сохранена 📝'); haptic('ok'); commit(); }
+
+/* Профиль */
+function vMe(){
+  const x=xpTotal(), L=level(x), s=stats(), got=achieved().map(a=>a.id);
+  const p=Math.round((x-L.from)/(L.to-L.from)*100);
+  let h=`<div class="card"><div class="lvl">⭐ ${L.lvl}</div><div style="text-align:center;font-weight:600">${esc(L.title)}</div>
+  <div class="bar"><i style="width:${p}%"></i></div><div class="small" style="text-align:center">${x} / ${L.to} очков до уровня ${L.lvl+1}</div></div>`;
+  h+=`<div class="top"><div class="pill"><b>🔥 ${s.streak}</b><span class="small">серия</span></div><div class="pill"><b>🏆 ${s.best}</b><span class="small">рекорд</span></div><div class="pill"><b>📅 ${Object.keys(S.days).filter(counted).length}</b><span class="small">дней засчитано</span></div></div>`;
+  h+=`<div class="card"><h3>Достижения ${got.length}/${ACHS.length}</h3><div class="achs">${ACHS.map(a=>`<div class="ach ${got.includes(a[0])?'':'off'}"><span class="e">${a[1]}</span>${a[2]}</div>`).join('')}</div></div>`;
+  h+=`<div class="card"><h3>⚙️ Мои привычки</h3>${S.habits.map((x,i)=>`<div class="row" style="margin-bottom:6px"><span>${esc(x.em)}</span><span class="sp">${esc(x.name)} <span class="small">+${x.xp}</span></span><button class="sec mini" onclick="delHabit(${i})">✕</button></div>`).join('')}
+  <div class="row" style="margin-top:10px"><input id="hEm" style="width:60px" placeholder="🙂" maxlength="4"><input id="hNm" placeholder="Новая привычка"></div>
+  <div class="row" style="margin-top:8px"><input id="hXp" type="number" value="10" style="width:90px"><span class="small sp">очков за раз</span><button onclick="addHabit()">Добавить</button></div></div>`;
+  h+=`<div class="card"><h3>💾 Резервная копия</h3><div class="small">Прогресс и так хранится в облаке Telegram. Здесь можно сохранить копию на всякий случай.</div>
+  <div class="btns"><button class="sec" onclick="backup()">Скопировать</button><button class="sec" onclick="document.getElementById('rs').style.display='block'">Восстановить</button></div>
+  <div id="rs" style="display:none;margin-top:8px"><textarea id="rsTx" placeholder="Вставь сюда копию"></textarea><div class="btns"><button onclick="restore()">Восстановить из копии</button></div></div>
+  <div class="small" style="margin-top:8px">${cloud?'☁️ Облако Telegram подключено':'⚠️ Открыто не из Telegram — прогресс хранится только в этом браузере'}</div></div>`;
+  return h;
+}
+function addHabit(){ const nm=document.getElementById('hNm').value.trim(); if(!nm) return; const em=document.getElementById('hEm').value.trim()||'✨'; const xp=Math.max(1,Math.min(50,parseInt(document.getElementById('hXp').value,10)||10)); S.habits.push({id:'h'+Date.now(),em,name:nm,xp}); commit(); }
+function delHabit(i){ const f=()=>{ S.habits.splice(i,1); commit(); }; if(tg&&tg.showConfirm) tg.showConfirm('Убрать привычку «'+S.habits[i].name+'»? Очки за прошлые дни останутся.',ok=>{ if(ok) f(); }); else if(confirm('Убрать привычку?')) f(); }
+function backup(){ const s=JSON.stringify(S); const done=()=>toast('Копия скопирована — сохрани её, например, в «Избранное»'); if(navigator.clipboard) navigator.clipboard.writeText(s).then(done,()=>{ document.getElementById('rs').style.display='block'; document.getElementById('rsTx').value=s; toast('Скопируй текст из поля'); }); }
+function restore(){ try{ const o=JSON.parse(document.getElementById('rsTx').value); if(!o||!o.days||!o.habits) throw 0; S=Object.assign(defState(),o); queue=null; toast('Восстановлено ✅'); commit(); }catch(e){ toast('Это не похоже на копию 🤔'); } }
+
+/* Новый день, пока приложение открыто */
+let lastDay=today();
+setInterval(()=>{ if(today()!==lastDay){ lastDay=today(); queue=null; qShow=false; mood=null; render(); } }, 30000);
+
+load().then(()=>{ checkGrowth(); render(); });
+</script>
+</body>
+</html>
