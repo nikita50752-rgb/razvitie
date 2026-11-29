@@ -222,7 +222,7 @@ nav a.on:before{content:"";position:absolute;top:-8px;left:30%;right:30%;height:
 <div id="toast"></div>
 <script>
 "use strict";
-const VERSION='5.0';
+const VERSION='5.1';
 let tg=null, inTg=false, cloud=null, canConfirm=false;
 const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone===true;
 /* Звуки: синтезируем на лету, без файлов */
@@ -253,7 +253,7 @@ function initContent(){
 }
 
 /* ================= Состояние ================= */
-function defState(){ return {v:4, ts:0, goal:60, days:{}, srs:{}, decksOn:['core','phrases','tech','cppt','gost'], custom:[], del:[], journal:{}, freezes:1, cpp:{quiz:{},solved:{},code:{},read:{},prac:{},expl:{},wrong:{}}, set:{newPerDay:10,dir:'fwd',sound:true,sfx:true,theme:'night',learnFirst:true,typing:false}, seen:{lvl:1,ach:[],init:0,fr:''}, habits:[], goals:[], diary:{}}; }
+function defState(){ return {v:4, ts:0, goal:60, days:{}, srs:{}, decksOn:['core','phrases','tech','cppt','gost'], custom:[], del:[], journal:{}, freezes:1, cpp:{quiz:{},solved:{},code:{},read:{},prac:{},expl:{},wrong:{}}, set:{newPerDay:10,dir:'mix',sound:true,sfx:true,theme:'night',learnFirst:true,typing:true,smart:true,ankiV:1}, seen:{lvl:1,ach:[],init:0,fr:''}, habits:[], goals:[], diary:{}}; }
 let S=defState();
 function dkey(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function today(){ return dkey(new Date()); }
@@ -270,6 +270,7 @@ function migrate(o){
   if(!s.decksOn) s.decksOn=D.decksOn.slice();
   if((o.v||1)<3){ if(!s.decksOn.includes('cppt')) s.decksOn.push('cppt'); }
   if((o.v||1)<4){ s.decksOn=['core','phrases'].concat(s.decksOn.filter(x=>x!=='a1'&&x!=='core'&&x!=='phrases')); s.v=4; }
+  if(!s.set.ankiV){ Object.assign(s.set,{dir:'mix',typing:true,learnFirst:true,sound:true,smart:true,ankiV:1}); if(![10,15].includes(s.set.newPerDay)) s.set.newPerDay=10; }
   delete s.cards; return s;
 }
 function merge(a,b){
@@ -361,21 +362,47 @@ function buildQueue(){
   const t=dayNum(today()), d=day(), decks=activeDecks(), due=[];
   decks.forEach(dk=>dk.cards.forEach(c=>{ const s=S.srs[c.id]; if(s&&s[2]<=t) due.push([s[2],c.id]); }));
   due.sort((a,b)=>a[0]-b[0]);
-  const room=Math.max(0,S.set.newPerDay-(d.nw||0));
+  let room=Math.max(0,S.set.newPerDay-(d.nw||0));
+  if(S.set.smart){ if(due.length>150) room=0; else if(due.length>80) room=Math.min(room,Math.ceil(S.set.newPerDay/2)); } // долги по повторам важнее новых слов
   const per=decks.map(dk=>dk.cards.filter(c=>!S.srs[c.id]).map(c=>c.id)); const mix=[]; let i=0; while(mix.length<room&&per.some(p=>p.length)){ const p=per[i%per.length]; if(p.length) mix.push(p.shift()); i++; }
   queue=due.map(x=>x[1]); mix.forEach((id,j)=>queue.splice(Math.min(queue.length,j*3+2),0,id)); pickDir();
 }
 function pickDir(){ const c=queue&&queue[0]?cardById(queue[0]):null; const s=c&&S.srs[c.id]; dirRev=!!(c&&c.en&&(S.set.dir==='rev'||(S.set.dir==='mix'&&s&&s[3]>=2&&Math.random()<.5))); }
 function dueCount(){ if(!queue) buildQueue(); return queue.length; }
-function ivLabel(d){ if(d<=0) return '<10 мин'; if(d<30) return d+' дн'; if(d<365) return Math.round(d/30)+' мес'; return (d/365).toFixed(1)+' г'; }
-function nextIv(s,g){ if(!s) return [0,1,1,4][g-1]; const iv=s[0], ef=s[1]/100; if(g===1) return 0; if(g===2) return Math.max(1,Math.round(iv*1.2)); if(g===3) return Math.max(iv+1,Math.round(iv*ef)); return Math.max(iv+2,Math.round(iv*ef*1.3)); }
+function ivLabel(d){ if(d<0) return d>=-3?'~1 мин':'~5 мин'; if(d===0) return 'сейчас'; if(d<30) return d+' дн'; if(d<365) return Math.round(d/30)+' мес'; return (d/365).toFixed(1)+' г'; }
+/* Интервальные повторения (как в Anki, SM-2 + шаги изучения):
+   новая/забытая карточка проходит шаги «сейчас → через ~8 карточек → завтра»;
+   забытая после повтора возвращается не с нуля, а с 25% прежнего интервала;
+   опоздание с повтором засчитывается в плюс; ±5% разброс, чтобы карточки не сбивались в кучу. */
+let LSTEP={};
+function sched(s,g,tn){ // → {iv, ef, rq: через сколько карточек показать снова (0 — не сегодня)}
+  if(!s) s=[0,250,tn,0,0,0]; const ef=s[1]||250, old=s[6]||0;
+  if(s[0]===0){ // изучение / переучивание
+    const st=LSTEP[s.__id]||0;
+    if(g===1) return {iv:0,ef,rq:3,st:0};
+    if(g===2) return {iv:0,ef,rq:5,st};
+    if(g===3) return st>=1||s[3]>=1&&!old&&!(s.__id in LSTEP) ? {iv:old?Math.max(1,Math.round(old*.25)):1,ef,rq:0} : {iv:0,ef,rq:8,st:1};
+    return {iv:old?Math.max(2,Math.round(old*.4)):4,ef:ef+15,rq:0};
+  }
+  const iv=s[0], late=Math.max(0,tn-s[2]), e=ef/100;
+  if(g===1) return {iv:0,ef:Math.max(130,ef-20),rq:3,st:0,lapse:1};
+  if(g===2) return {iv:Math.max(iv+1,Math.round(iv*1.2)),ef:Math.max(130,ef-15),rq:0};
+  if(g===3) return {iv:Math.max(iv+1,Math.round((iv+late/2)*e)),ef,rq:0};
+  return {iv:Math.max(iv+2,Math.round((iv+late)*e*1.3)),ef:ef+15,rq:0};
+}
+function nextIv(s,g){ const id=queue&&queue[0]; const ss=s?Object.assign(s.slice(),{__id:id}):null; const r=sched(ss,g,dayNum(today())); return r.rq?-r.rq:Math.min(3650,r.iv); }
+function fuzz(iv){ if(iv<3) return iv; const d=Math.max(1,Math.round(iv*.05)); return iv+Math.round((Math.random()*2-1)*d); }
 function grade(g){
-  const id=queue[0]; if(!id) return; const tn=dayNum(today()), d=day(); let s=S.srs[id]; const isNew=!s; const iv=nextIv(s,g);
-  if(!s) s=[0,250,tn,0,0,0]; let ef=s[1]||250;
-  if(g===1){ ef=Math.max(130,ef-20); if(!isNew) s[4]=(s[4]||0)+1; } if(g===2) ef=Math.max(130,ef-15); if(g===4) ef+=15;
-  S.srs[id]=[iv,ef,tn+Math.max(iv,0),(s[3]||0)+1,s[4]||0,Date.now()];
+  const id=queue[0]; if(!id) return; const tn=dayNum(today()), d=day(); let s=S.srs[id]; const isNew=!s;
+  const cur=s?Object.assign(s.slice(),{__id:id}):null, wasReview=s&&s[0]>0, r=sched(cur,g,tn);
+  if(!s) s=[0,250,tn,0,0,0];
+  const iv=r.rq?0:Math.min(3650,fuzz(r.iv)), lapses=(s[4]||0)+(r.lapse?1:0), oldIv=r.lapse?s[0]:(r.rq?(s[6]||0):0);
+  S.srs[id]=[iv,r.ef,tn+iv,(s[3]||0)+1,lapses,Date.now(),oldIv];
+  if(r.rq){ LSTEP[id]=r.st||0; } else delete LSTEP[id];
   if(isNew) d.nw=(d.nw||0)+1; d.rev=(d.rev||0)+1; sessionDone++;
-  queue.shift(); if(g===1) queue.splice(Math.min(queue.length,3),0,id);
+  if(wasReview){ d.rv=(d.rv||0)+1; if(g>1) d.ok=(d.ok||0)+1; }
+  queue.shift(); if(r.rq) queue.splice(Math.min(queue.length,r.rq),0,id);
+  if(r.lapse&&lapses===6) toast('🩹 Это слово даётся трудно — придумай к нему ассоциацию или свою фразу');
   show=false; typed=null; pickDir(); sfx(g>=3?'tap':'flip'); haptic(); commit();
   const nc=queue[0]&&cardById(queue[0]); if(nc&&S.set.sound&&nc.en&&!dirRev) setTimeout(()=>speak(nc.f),250);
 }
@@ -384,7 +411,7 @@ function speak(text){ try{ if(!('speechSynthesis' in window)) return; speechSynt
 if('speechSynthesis' in window) speechSynthesis.onvoiceschanged=()=>{ voice=null; };
 function speakCur(){ const c=queue&&queue[0]&&cardById(queue[0]); if(c&&c.en) speak(c.f); }
 // Новое слово: сначала знакомство (слово + перевод + звук), проверка — через пару карточек
-function learnNew(){ const id=queue[0]; if(!id||S.srs[id]) return; const tn=dayNum(today()), d=day(); S.srs[id]=[0,250,tn,0,0,Date.now()]; d.nw=(d.nw||0)+1; queue.shift(); queue.splice(Math.min(queue.length,3),0,id); show=false; typed=null; pickDir(); sfx('flip'); commit(); const nc=queue[0]&&cardById(queue[0]); if(nc&&S.set.sound&&nc.en) setTimeout(()=>speak(nc.f),250); }
+function learnNew(){ const id=queue[0]; if(!id||S.srs[id]) return; const tn=dayNum(today()), d=day(); S.srs[id]=[0,250,tn,0,0,Date.now(),0]; LSTEP[id]=0; d.nw=(d.nw||0)+1; queue.shift(); queue.splice(Math.min(queue.length,3),0,id); show=false; typed=null; pickDir(); sfx('flip'); commit(); const nc=queue[0]&&cardById(queue[0]); if(nc&&S.set.sound&&nc.en) setTimeout(()=>speak(nc.f),250); }
 let typed=null;
 function checkTyped(){ const c=cardById(queue[0]); const v=(document.getElementById('tans')||{}).value||''; const nrm=s=>s.toLowerCase().replace(/[.,!?;:…]/g,'').replace(/\s+/g,' ').trim(); const ok=nrm(v)===nrm(c.f); typed={v,ok}; show=true; haptic(ok?'ok':'bad'); if(c.en) speak(c.f); render(); }
 
@@ -585,7 +612,7 @@ function vCards(){
   else { const s=S.srs[id], isNew=!s, deck=allDecks().find(dk=>id.startsWith(dk.id+':')); const code=/[;{}<>()=]/.test(c.f)&&deck&&deck.id==='cppt';
     const fs=t=>t.length>40?'font-size:18px':t.length>18?'font-size:22px':'';
     let stage=''; if(deck&&deck.core){ const idx=deck.cards.findIndex(x=>x.id===id); stage=` · ступень ${Math.floor(idx/250)+1}, слово №${idx+1}`; }
-    h+=`<div class="row small"><span class="sp">${deck?deck.em+' '+esc(deck.name):''}${stage}</span>${isNew?'<span class="tag n">новая</span>':s[3]===0?'<span class="tag n">проверка</span>':'<span class="tag r">повтор</span>'}</div>`;
+    h+=`<div class="row small"><span class="sp">${deck?deck.em+' '+esc(deck.name):''}${stage}</span>${isNew?'<span class="tag n">новая</span>':(s[4]||0)>=6?'<span class="tag" style="color:var(--warn)">🩹 трудная</span>':s[0]===0?'<span class="tag n">проверка</span>':'<span class="tag r">повтор</span>'}</div>`;
     if(isNew && S.set.learnFirst){
       h+=`<div class="flash" style="cursor:default"><div class="small">🆕 Новое — запомни</div><div class="w1 ${code?'code':''}" style="margin-top:8px;${fs(c.f)}">${esc(c.f)}</div><div class="w2" style="${fs(c.b)}">${esc(c.b)}</div>${c.en?`<button class="speak" onclick="speakCur()">🔊</button>`:''}</div>
       <button class="w" onclick="learnNew()">Запомню → проверю позже</button><button class="ghost w" style="margin-top:6px" onclick="grade(4)">Я это уже знаю</button>`;
@@ -607,11 +634,13 @@ function vDecks(){
     h+=`<div class="deck" style="cursor:default"><span class="em">${esc(dk.em)}</span><div class="sp"><div style="font-weight:600">${esc(dk.name)}${stg}</div><div class="small"><span class="tag n">${st.nw}</span><span class="tag r">${st.due}</span> ${st.total} карт. · ${p}% начато</div><div class="bar" style="height:5px;margin:5px 0 0"><i style="width:${p}%"></i></div></div>
     ${dk.custom?`<button class="sec mini" onclick="editDeck='${dk.id}';render()">✏️</button>`:`<label class="switch"><input type="checkbox" ${on?'checked':''} onchange="toggleDeck('${dk.id}',this.checked)"><span></span></label>`}</div>`; });
   h+=`</div><div class="card"><h3>➕ Своя колода</h3><div class="small" style="margin-bottom:8px">Карточки по любому предмету: физика, формулы, даты, определения.</div><div class="row"><input id="ndEm" style="width:64px" placeholder="📗" maxlength="4"><input id="ndName" placeholder="Название, например «Физика»"></div><div class="btns"><button onclick="addDeck()">Создать колоду</button></div></div>
-  <div class="card"><h3>⚙️ Настройки</h3><div class="small">Новых карточек в день</div><div class="seg" style="margin:6px 0 12px">${[5,10,15,20,30].map(n=>`<button class="${S.set.newPerDay===n?'on':''}" onclick="S.set.newPerDay=${n};queue=null;save();render()">${n}</button>`).join('')}</div>
+  <div class="card"><h3>⚙️ Настройки</h3>${optimalOn()?'<div class="why" style="margin:0 0 12px">🧠 Стоят оптимальные настройки для запоминания</div>':'<button class="w" style="margin-bottom:12px" onclick="setOptimal()">🧠 Включить оптимальные настройки</button>'}<div class="small">Новых карточек в день <span style="opacity:.8">(10 — лучший баланс: через месяц это ~100 повторений в день, ~15 мин)</span></div><div class="seg" style="margin:6px 0 12px">${[5,10,15,20,30].map(n=>`<button class="${S.set.newPerDay===n?'on':''}" onclick="S.set.newPerDay=${n};queue=null;save();render()">${n}</button>`).join('')}</div>
   <div class="small">Направление для английских слов</div><div class="seg" style="margin:6px 0 12px">${[['fwd','EN → RU'],['rev','RU → EN'],['mix','Вперемешку']].map(o=>`<button class="${S.set.dir===o[0]?'on':''}" onclick="S.set.dir='${o[0]}';pickDir();save();render()">${o[1]}</button>`).join('')}</div>
   <div class="row"><span class="sp">🔊 Озвучивать английские слова</span><label class="switch"><input type="checkbox" ${S.set.sound?'checked':''} onchange="S.set.sound=this.checked;save()"><span></span></label></div>
   <div class="row" style="margin-top:12px"><span class="sp">🆕 Сначала знакомить с новым словом<div class="small">Показать слово с переводом, проверить через пару карточек</div></span><label class="switch"><input type="checkbox" ${S.set.learnFirst?'checked':''} onchange="S.set.learnFirst=this.checked;save();render()"><span></span></label></div>
-  <div class="row" style="margin-top:12px"><span class="sp">⌨️ Печатать ответ (RU → EN)<div class="small">Работает в режимах «RU → EN» и «Вперемешку» — так слово запоминается крепче</div></span><label class="switch"><input type="checkbox" ${S.set.typing?'checked':''} onchange="S.set.typing=this.checked;save();render()"><span></span></label></div></div>`;
+  <div class="row" style="margin-top:12px"><span class="sp">⌨️ Печатать ответ (RU → EN)<div class="small">Работает в режимах «RU → EN» и «Вперемешку» — так слово запоминается крепче</div></span><label class="switch"><input type="checkbox" ${S.set.typing?'checked':''} onchange="S.set.typing=this.checked;save();render()"><span></span></label></div>
+  <div class="row" style="margin-top:12px"><span class="sp">⚖️ Умная нагрузка<div class="small">Если накопилось много повторений — новых слов меньше, пока не разгребёшь. Так не бросишь от перегруза</div></span><label class="switch"><input type="checkbox" ${S.set.smart?'checked':''} onchange="S.set.smart=this.checked;queue=null;save();render()"><span></span></label></div>
+  ${det('howsrs','❓ Как это работает',`<div class="small" style="line-height:1.55">• Новое слово: знакомство → проверка через ~1 мин → ещё раз через ~5 мин → завтра. Три встречи в первый день — так слово цепляется.<br>• Дальше интервал растёт: 1 → 3 → 8 → 20 дней… Карточка приходит ровно тогда, когда начинаешь забывать.<br>• «Снова» — карточка вернётся через минуту, а потом не с нуля, а с четверти прежнего интервала.<br>• «Вперемешку» + печатать ответ: сначала узнаёшь слово (EN→RU), а когда оно закрепилось — вспоминаешь сам (RU→EN). Вспоминать самому — самый сильный способ запомнить.<br>• Честно жми «Снова», если не вспомнил: обман только замедлит.<br>• Лучше понемногу каждый день, чем много раз в неделю.</div>`,'sec')}</div>`;
   return h;
 }
 function toggleDeck(id,on){ S.decksOn=S.decksOn.filter(x=>x!==id); if(on) S.decksOn.push(id); queue=null; save(); render(); }
@@ -628,10 +657,14 @@ function addCard(){ const dk=S.custom.find(d=>d.id===editDeck); const f=document
 function bulkAdd(){ const dk=S.custom.find(d=>d.id===editDeck); if(!dk) return; let n=0; document.getElementById('bulk').value.split('\n').forEach((l,i)=>{ const p=l.split('|'); if(p.length<2) return; const f=p[0].trim(), b=p.slice(1).join('|').trim(); if(!f||!b) return; dk.cards.push({id:dk.id+':'+Date.now().toString(36)+i,f,b,en:/^[a-z][a-z \-']*$/i.test(f)}); n++; }); queue=null; toast('Добавлено карточек: '+n); commit(); }
 function delCard(id){ const dk=S.custom.find(d=>d.id===editDeck); if(!dk) return; dk.cards=dk.cards.filter(c=>c.id!==id); S.del.push(id); delete S.srs[id]; queue=null; commit(); }
 function delDeck(){ const dk=S.custom.find(d=>d.id===editDeck); if(!dk) return; ask('Удалить колоду «'+dk.name+'» и все её карточки?',()=>{ S.custom=S.custom.filter(d=>d.id!==dk.id); S.del.push(dk.id); dk.cards.forEach(c=>{ S.del.push(c.id); delete S.srs[c.id]; }); editDeck=null; queue=null; commit(); }); }
+function optimalOn(){ const t=S.set; return t.dir==='mix'&&t.typing&&t.learnFirst&&t.sound&&t.smart&&[10,15].includes(t.newPerDay); }
+function setOptimal(){ Object.assign(S.set,{dir:'mix',typing:true,learnFirst:true,sound:true,smart:true}); if(![10,15].includes(S.set.newPerDay)) S.set.newPerDay=10; queue=null; toast('🧠 Оптимальные настройки включены'); haptic('ok'); commit(); }
+function retention(days){ let ok=0,n=0; for(let i=0;i<days;i++){ const d=S.days[addDays(today(),-i)]; if(d){ ok+=d.ok||0; n+=d.rv||0; } } return n?{p:Math.round(ok/n*100),n}:null; }
 function vCardStats(){
   const t=dayNum(today()), vals=Object.values(S.srs), fc=[]; for(let i=1;i<=7;i++) fc.push(vals.filter(s=>s[2]===t+i).length);
   const st=stats(), mx=Math.max(1,...fc), rev=[]; for(let i=13;i>=0;i--){ const k=addDays(today(),-i); rev.push(S.days[k]?S.days[k].rev||0:0); } const mr=Math.max(1,...rev);
   return `<div class="top"><div class="pill"><b>${st.studied}</b><span class="small">начато</span></div><div class="pill"><b>${st.learned}</b><span class="small">выучено</span></div><div class="pill"><b>${st.reviews}</b><span class="small">повторений</span></div></div>
+  ${(r=>`<div class="card"><h3>🎯 Запоминание за 30 дней: ${r?r.p+'%':'—'}</h3><div class="small">${r?'Доля повторов, где ты вспомнил слово ('+r.n+' повторов). '+(r.p>=92?'Отлично! Можно брать 15 новых в день.':r.p>=80?'Это нормальная, здоровая зона (80–90%).':'Низковато — уменьши число новых слов и не пропускай дни.'):'Появится после первых повторов старых карточек.'}</div></div>`)(retention(30))}
   <div class="card"><h3>Повторения за 2 недели</h3><div class="chart">${rev.map(v=>`<div style="height:${v?Math.max(6,v/mr*100):3}%;${v?'':'opacity:.25'}"></div>`).join('')}</div></div>
   <div class="card"><h3>Прогноз на неделю</h3><div class="chart">${fc.map(v=>`<div style="height:${v?Math.max(6,v/mx*100):3}%;background:var(--ok);${v?'':'opacity:.25'}"></div>`).join('')}</div><div class="small">Сколько карточек придёт на повтор: ${fc.join(' · ')}</div></div>`;
 }
