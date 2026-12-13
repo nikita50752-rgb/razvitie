@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Производные — тренажёр</title>
+<meta name="theme-color" content="#0b1020">
+<script>
+window.TG_READY = new Promise(function(res){
+  if(!/tgWebApp/.test(location.hash) && !window.TelegramWebviewProxy){ res(null); return; }
+  var s=document.createElement('script'); s.src='https://telegram.org/js/telegram-web-app.js'; s.async=true;
+  s.onload=function(){ res(window.Telegram && window.Telegram.WebApp || null); }; s.onerror=function(){ res(null); };
+  document.head.appendChild(s); setTimeout(function(){ res(window.Telegram && window.Telegram.WebApp || null); }, 3500);
+});
+</script>
+<script src="gen.js"></script>
+<style>
+:root{--bg:#0b1020;--card:#141a2e;--card2:#1b2340;--line:#262f52;--tx:#eef1ff;--hint:#8b93b8;--acc:#7c5cff;--acc2:#4cc9f0;--ok:#22c55e;--bad:#ef4444;--warn:#f59e0b;--grad:linear-gradient(135deg,#7c5cff,#4cc9f0)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);margin:0}
+body{font:16px/1.45 -apple-system,"Segoe UI",Roboto,sans-serif;color:var(--tx);padding-bottom:84px}
+#app{max-width:560px;margin:0 auto;padding:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:12px}
+.hero{background:var(--grad);border:0;color:#fff}
+h1{font-size:23px;margin:0 0 4px}h2{font-size:19px;margin:0 0 10px}h3{font-size:17px;margin:0 0 6px}
+.hint{color:var(--hint);font-size:14px}.hero .hint{color:rgba(255,255,255,.85)}
+.row{display:flex;gap:10px;align-items:center}.sp{flex:1}
+.stats{display:flex;gap:8px;margin-top:12px}.stats div{flex:1;background:rgba(255,255,255,.16);border-radius:14px;padding:8px;text-align:center;font-size:12px}.stats b{display:block;font-size:20px}
+.bar{height:9px;background:rgba(255,255,255,.2);border-radius:9px;overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;background:#fff;border-radius:9px;transition:width .4s}
+.card .bar{background:var(--card2)}.card .bar i{background:var(--grad)}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+.btn{display:block;width:100%;padding:14px;border-radius:16px;background:var(--grad);color:#fff;font-weight:700;font-size:16px;margin-top:10px}
+.btn.sec{background:var(--card2);color:var(--tx)}
+.lv{display:flex;gap:12px;align-items:center;cursor:pointer}
+.lv .ic{width:50px;height:50px;border-radius:15px;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:24px;flex:none}
+.lv .pc{font-weight:700;font-size:15px;color:var(--acc2)}
+.stars{font-size:13px;letter-spacing:1px}
+nav{position:fixed;left:0;right:0;bottom:0;background:rgba(11,16,32,.95);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);backdrop-filter:blur(10px)}
+nav button{flex:1;max-width:140px;background:none;padding:9px 0 10px;font-size:12px;color:var(--hint)}
+nav button b{display:block;font-size:22px;font-weight:400}
+nav button.on{color:var(--tx)}
+/* математика */
+.m{font-family:"Cambria Math",Cambria,"Times New Roman",serif;white-space:nowrap}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 2px;font-size:.92em}
+.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 3px 1px}.fr>span:last-child{padding:1px 3px 0}
+.rt>span{border-top:1.5px solid currentColor;padding:0 2px 0 1px;margin-left:1px}
+.ri{font-size:.55em;margin-right:-5px;vertical-align:.9em}
+sup{font-size:.62em}
+/* тренировка */
+.qtop{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.qtop .bar{flex:1;margin:0;background:var(--card2)}.qtop .bar i{background:var(--grad)}
+.x{background:var(--card2);width:38px;height:38px;border-radius:12px;font-size:18px}
+.task{text-align:center;padding:22px 10px}
+.task .y{font-size:30px;margin-top:8px;overflow-x:auto;padding:6px 0}
+.opts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.opt{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:16px 6px;font-size:21px;min-height:74px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.opt.ok{border-color:var(--ok);background:rgba(34,197,94,.16)}.opt.bad{border-color:var(--bad);background:rgba(239,68,68,.16)}
+.opt.dim{opacity:.45}
+.exp{border-radius:16px;padding:14px;margin-top:12px;font-size:16px;line-height:1.9}
+.exp.ok{background:rgba(34,197,94,.13);border:1px solid rgba(34,197,94,.4)}.exp.bad{background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.4)}
+.exp .h{color:var(--hint);font-size:14px}
+.big{font-size:56px;text-align:center}
+/* шпаргалка */
+.tbl{width:100%;border-collapse:collapse;font-size:20px}
+.tbl td{padding:9px 4px;border-bottom:1px solid var(--line)}
+.tbl td:first-child{width:45%}
+.tbl td.a{cursor:pointer;transition:filter .2s}
+.hide .tbl td.a:not(.open){filter:blur(9px);opacity:.5}
+.tip{font-size:14px;color:var(--hint);margin-top:8px}
+.red{color:#ff6b6b}
+.tog{display:flex;background:var(--card2);border-radius:14px;padding:4px;margin-bottom:12px}
+.tog button{flex:1;background:none;padding:10px;border-radius:11px;font-size:14px;color:var(--hint)}
+.tog button.on{background:var(--card);color:var(--tx);font-weight:600}
+/* уроки */
+.les{cursor:pointer}.les .row b{font-size:16px}
+.ltext{font-size:16px;line-height:1.75}
+.ltext .m{font-size:19px}
+.ex1{background:var(--card2);border-radius:14px;padding:12px;margin:10px 0;line-height:2}
+.done{color:var(--ok)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<nav id="nav"></nav>
+<script>
+const D = window.DERIV, {F, S} = D;
+const KEY = 'deriv-v1';
+const today = () => new Date().toLocaleDateString('sv');
+let ST = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })();
+ST = Object.assign({xp: 0, days: {}, lv: {}, wrong: {}, les: {}, goal: 20}, ST);
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch (e) {} if (TG && TG.CloudStorage) try { TG.CloudStorage.setItem('deriv', JSON.stringify(ST)); } catch (e) {} };
+let TG = null;
+TG_READY.then(t => {
+  TG = t; if (!t) return;
+  t.ready(); t.expand();
+  try { t.setHeaderColor('#0b1020'); t.setBackgroundColor('#0b1020'); } catch (e) {}
+  try { t.CloudStorage.getItem('deriv', (e, v) => { if (!v) return; try { const c = JSON.parse(v); if ((c.xp || 0) > (ST.xp || 0)) { ST = Object.assign(ST, c); localStorage.setItem(KEY, JSON.stringify(ST)); render(); } } catch (x) {} }); } catch (e) {}
+});
+const hap = k => { try { TG && TG.HapticFeedback.notificationOccurred(k); } catch (e) {} };
+const $ = s => document.querySelector(s);
+const m = h => `<span class="m">${h}</span>`;
+
+function streak() {
+  let n = 0; const d = new Date();
+  if (!((ST.days[today()] || 0) > 0)) d.setDate(d.getDate() - 1);
+  while ((ST.days[d.toLocaleDateString('sv')] || 0) > 0) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+const lvAcc = id => { const s = ST.lv[id]; return s && s.all ? Math.round(100 * s.ok / s.all) : null; };
+const stars = id => { const b = (ST.lv[id] || {}).best || 0; return b >= 100 ? '⭐⭐⭐' : b >= 80 ? '⭐⭐☆' : b >= 50 ? '⭐☆☆' : '☆☆☆'; };
+const wrongCount = () => Object.values(ST.wrong).filter(v => v > 0).length;
+
+let TAB = 'home', SES = null;
+
+// ---------------- ГЛАВНАЯ ----------------
+function vHome() {
+  const td = ST.days[today()] || 0, g = ST.goal;
+  const next = D.LEVELS.find(L => ((ST.lv[L.id] || {}).best || 0) < 80) || D.LEVELS[D.LEVELS.length - 1];
+  return `
+  <div class="card hero">
+    <h1>Производные 🚀</h1>
+    <div class="hint">Учим таблицу и решаем — по 10 заданий за раз</div>
+    <div class="stats"><div><b>🔥 ${streak()}</b>дней подряд</div><div><b>${td}/${g}</b>сегодня</div><div><b>${ST.xp}</b>очков</div></div>
+    <div class="bar"><i style="width:${Math.min(100, 100 * td / g)}%"></i></div>
+  </div>
+  <button class="btn" onclick="start(${next.id})">▶ Продолжить: ${next.ico} ${next.name}</button>
+  ${wrongCount() ? `<button class="btn sec" onclick="start('err')">🔁 Повторить ошибки (${wrongCount()})</button>` : ''}
+  <button class="btn sec" onclick="start('mix')">🎲 Всё вперемешку</button>
+  <h2 style="margin:18px 4px 10px">Уровни</h2>
+  ${D.LEVELS.map(L => { const a = lvAcc(L.id); return `
+  <div class="card lv" onclick="start(${L.id})">
+    <div class="ic">${L.ico}</div>
+    <div class="sp"><b>${L.id}. ${L.name}</b><div class="hint m" style="font-family:inherit">${L.sub}</div><div class="stars">${stars(L.id)}</div></div>
+    <div class="pc">${a === null ? '' : a + '%'}</div>
+  </div>`; }).join('')}
+  <div class="hint" style="text-align:center;margin:6px 0 10px">⭐ — 50%, ⭐⭐ — 80%, ⭐⭐⭐ — без ошибок за подход</div>`;
+}
+
+// ---------------- ТРЕНИРОВКА ----------------
+function pickKeys(mode) {
+  if (mode === 'err') {
+    const ks = Object.entries(ST.wrong).filter(([k, v]) => v > 0).map(([k]) => k);
+    const out = []; while (out.length < 10 && ks.length) out.push(ks[out.length % ks.length]);
+    return out.sort(() => Math.random() - .5);
+  }
+  const pool = mode === 'mix' ? D.LEVELS.flatMap(L => L.keys) : D.LEVELS.find(L => L.id === mode).keys;
+  const out = []; let bag = [];
+  while (out.length < 10) { if (!bag.length) bag = pool.slice().sort(() => Math.random() - .5); const k = bag.pop(); if (out[out.length - 1] !== k || pool.length < 2) out.push(k); }
+  return out;
+}
+function start(mode) {
+  const keys = pickKeys(mode);
+  if (!keys.length) return;
+  SES = {mode, keys, i: 0, ok: 0, firstOk: 0, cur: D.make(keys[0]), ans: null, total: keys.length, retry: 0};
+  TAB = 'train'; render(); scrollTo(0, 0);
+}
+function lvOf(key) { const L = D.LEVELS.find(L => L.keys.includes(key)); return L ? L.id : 0; }
+function answer(i) {
+  if (!SES || SES.ans !== null) return;
+  const q = SES.cur, pickd = q.opts[i], right = pickd === q.ok;
+  SES.ans = i;
+  const id = lvOf(q.key); ST.lv[id] = ST.lv[id] || {ok: 0, all: 0, best: 0};
+  if (!q.again) { ST.lv[id].all++; if (right) { ST.lv[id].ok++; SES.firstOk++; } }
+  if (right) {
+    SES.ok++; ST.xp += q.again ? 1 : 2; ST.days[today()] = (ST.days[today()] || 0) + 1;
+    if (ST.wrong[q.key]) ST.wrong[q.key]--;
+    hap('success');
+  } else {
+    ST.wrong[q.key] = Math.min(3, (ST.wrong[q.key] || 0) + 1);
+    // переспросить похожее задание через 3 вопроса
+    SES.keys.splice(Math.min(SES.keys.length, SES.i + 4), 0, '~' + q.key);
+    hap('error');
+  }
+  save(); render();
+}
+function next() {
+  SES.i++;
+  if (SES.i >= SES.keys.length) { finish(); return; }
+  let k = SES.keys[SES.i], again = false;
+  if (k[0] === '~') { k = k.slice(1); again = true; }
+  SES.cur = D.make(k); SES.cur.again = again; SES.ans = null;
+  render(); scrollTo(0, 0);
+}
+function finish() {
+  const pct = Math.round(100 * SES.firstOk / SES.total);
+  if (typeof SES.mode === 'number') { const s = ST.lv[SES.mode]; s.best = Math.max(s.best || 0, pct); }
+  ST.xp += 5; save();
+  SES.done = pct; render();
+}
+function vTrain() {
+  if (!SES) return vHome();
+  if (SES.done !== undefined) {
+    const p = SES.done, L = D.LEVELS.find(L => L.id === SES.mode);
+    const nx = L && D.LEVELS.find(x => x.id === L.id + 1);
+    return `<div class="card" style="text-align:center;padding:26px 16px">
+      <div class="big">${p === 100 ? '🏆' : p >= 80 ? '🎉' : p >= 50 ? '💪' : '📚'}</div>
+      <h1>${p}% с первого раза</h1>
+      <div class="hint">${p === 100 ? 'Идеально! Без единой ошибки.' : p >= 80 ? 'Отлично! Почти всё верно.' : p >= 50 ? 'Хорошо! Ещё подход — и будет лучше.' : 'Ничего страшного. Загляни в «Уроки» и «Шпаргалку», потом ещё раз.'}</div>
+      <div class="hint" style="margin-top:8px">+${SES.firstOk * 2 + 5} очков · сегодня ${ST.days[today()] || 0}/${ST.goal}</div>
+    </div>
+    <button class="btn" onclick="start(${JSON.stringify(SES.mode).replace(/"/g, "'")})">🔁 Ещё 10 заданий</button>
+    ${nx && p >= 80 ? `<button class="btn sec" onclick="start(${nx.id})">➡ Следующий уровень: ${nx.ico} ${nx.name}</button>` : ''}
+    <button class="btn sec" onclick="TAB='home';SES=null;render()">🏠 На главную</button>`;
+  }
+  const q = SES.cur, a = SES.ans, right = a !== null && q.opts[a] === q.ok;
+  return `
+  <div class="qtop"><button class="x" onclick="TAB='home';SES=null;render()">✕</button>
+    <div class="bar"><i style="width:${100 * SES.i / SES.keys.length}%"></i></div>
+    <div class="hint">${SES.i + 1}/${SES.keys.length}</div></div>
+  <div class="card task">
+    <div class="hint">${q.again ? '🔁 Ещё раз, похожее' : 'Найди производную'}</div>
+    <div class="y m">y = ${q.q}</div>
+  </div>
+  <div class="opts">${q.opts.map((o, i) => {
+    let c = ''; if (a !== null) c = o === q.ok ? 'ok' : i === a ? 'bad' : 'dim';
+    return `<button class="opt m ${c}" onclick="answer(${i})">${o}</button>`;
+  }).join('')}</div>
+  ${a !== null ? `<div class="exp ${right ? 'ok' : 'bad'}"><b>${right ? '✅ Верно!' : '❌ Не так. Правильно: ' + m(q.ok)}</b><br>${q.ex}</div>
+  <button class="btn" onclick="next()">Дальше →</button>` : ''}`;
+}
+
+// ---------------- ШПАРГАЛКА ----------------
+let HIDE = false;
+const R = (l, r) => `<tr><td class="m">${l}</td><td class="a m" onclick="this.classList.toggle('open')">${r}</td></tr>`;
+const X2 = 'x<sup>2</sup>', MN = '<span class="red">−</span>';
+function vSheet() {
+  return `
+  <div class="tog"><button class="${HIDE ? '' : 'on'}" onclick="HIDE=false;render()">👀 Показать всё</button><button class="${HIDE ? 'on' : ''}" onclick="HIDE=true;render()">🙈 Проверь себя</button></div>
+  ${HIDE ? '<div class="hint" style="margin:-4px 4px 10px">Вспомни ответ, потом нажми на размытое место, чтобы проверить.</div>' : ''}
+  <div class="${HIDE ? 'hide' : ''}">
+  <div class="card"><h3>1. Числа и степени</h3><table class="tbl">
+    ${R('C', '0')}${R('x', '1')}${R('x<sup>n</sup>', 'n·x<sup>n−1</sup>')}${R(S('x'), F(1, '2' + S('x')))}${R(F(1, 'x'), MN + F(1, X2))}
+  </table><div class="tip">Степень — вперёд, у степени — минус один. √x = x<sup>½</sup>, 1/x = x<sup>−1</sup>.</div></div>
+  <div class="card"><h3>2. e и логарифмы</h3><table class="tbl">
+    ${R('e<sup>x</sup>', 'e<sup>x</sup>')}${R('a<sup>x</sup>', 'a<sup>x</sup>·ln a')}${R('ln x', F(1, 'x'))}${R('log<sub>a</sub>x', F(1, 'x·ln a'))}
+  </table><div class="tip">eˣ не меняется. Основание a → «налог» ln a.</div></div>
+  <div class="card"><h3>3. Тригонометрия</h3><table class="tbl">
+    ${R('sin x', 'cos x')}${R('cos x', MN + 'sin x')}${R('tg x', F(1, 'cos<sup>2</sup>x'))}${R('ctg x', MN + F(1, 'sin<sup>2</sup>x'))}
+  </table><div class="tip">Начинается на «<b>ко-</b>» → <b class="red">минус</b>.</div></div>
+  <div class="card"><h3>4. Арки</h3><table class="tbl">
+    ${R('arcsin x', F(1, S('1 − ' + X2)))}${R('arccos x', MN + F(1, S('1 − ' + X2)))}${R('arctg x', F(1, '1 + ' + X2))}${R('arcctg x', MN + F(1, '1 + ' + X2))}
+  </table><div class="tip">Синусы: корень и (1 − x²). Тангенсы: без корня, (1 + x²). «Ко-» → минус.</div></div>
+  <div class="card"><h3>5. Правила</h3><table class="tbl">
+    ${R('(u ± v)′', 'u′ ± v′')}${R('(C·u)′', 'C·u′')}${R('(u·v)′', 'u′v + uv′')}${R('(u/v)′', F('u′v − uv′', 'v<sup>2</sup>'))}
+  </table></div>
+  <div class="card"><h3>6. Луковица (сложная функция)</h3><table class="tbl">
+    ${R('f(g(x))', 'f′(g)·g′')}${R('sin 3x', '3 cos 3x')}${R('(2x+1)<sup>5</sup>', '10(2x+1)<sup>4</sup>')}${R('e<sup>x²</sup>', '2x·e<sup>x²</sup>')}${R(S('5x+2'), F(5, '2' + S('5x+2')))}
+  </table><div class="tip">Снаружи — по таблице (середину не трогаем), потом × производную того, что внутри.</div></div>
+  </div>`;
+}
+
+// ---------------- УРОКИ ----------------
+const LES = [
+  {t: 'Что такое производная', ico: '🚗', lv: 1, b: `
+    Производная — это <b>скорость изменения</b>.<br>
+    🚗 Едешь, путь растёт. Производная пути — это скорость.<br>
+    📈 На графике — насколько круто идёт линия:
+    <div class="ex1">растёт → производная <b>больше 0</b><br>падает → <b>меньше 0</b><br>ровно → <b>= 0</b></div>
+    Поэтому производная числа = 0 (число не меняется), а у x она = 1.<br>
+    Обозначают штрихом: <span class="m">y′</span>, <span class="m">(sin x)′</span>.`},
+  {t: 'Степени: главная формула', ico: '🔢', lv: 2, b: `
+    <div class="ex1 m" style="text-align:center;font-size:22px">(x<sup>n</sup>)′ = n·x<sup>n−1</sup></div>
+    Словами: <b>степень — вперёд, у степени — минус один</b>.
+    <div class="ex1 m">(x<sup>2</sup>)′ = 2x<br>(x<sup>3</sup>)′ = 3x<sup>2</sup><br>(x<sup>7</sup>)′ = 7x<sup>6</sup></div>
+    Если перед x стоит число — оно просто умножается:
+    <div class="ex1 m">(5x<sup>3</sup>)′ = 5·3x<sup>2</sup> = 15x<sup>2</sup></div>`},
+  {t: 'Корень', ico: '√', lv: 2, b: `
+    Запомни одну строчку:
+    <div class="ex1 m" style="text-align:center;font-size:22px">(√x)′ = ${F(1, '2' + S('x'))}</div>
+    Словами: <b>корень уходит вниз, перед ним ставится 2</b>.<br>
+    Если перед корнем число — оно идёт <b>наверх</b>:
+    <div class="ex1 m">(4√x)′ = ${F(4, '2' + S('x'))} = ${F(2, S('x'))}<br>(3√x)′ = ${F(3, '2' + S('x'))}</div>
+    ⚠️ Частая ошибка: ставить число вниз (${F(1, '8' + S('x'))}) — так неправильно.<br>
+    Двойка — для обычного корня. У ∛x внизу будет 3, у ∜x — 4.`},
+  {t: 'Дроби 1/x², 1/x³…', ico: '➗', lv: 2, b: `
+    Икс в знаменателе — это степень с минусом:
+    <div class="ex1 m">${F(1, X2)} = x<sup>−2</sup> &nbsp;&nbsp; ${F(1, 'x<sup>3</sup>')} = x<sup>−3</sup></div>
+    Дальше — та же формула «степень вперёд, минус один»:
+    <div class="ex1 m">(x<sup>−2</sup>)′ = −2·x<sup>−3</sup> = −${F(2, 'x<sup>3</sup>')}</div>
+    ⚠️ Не теряй число впереди: ответ −${F(2, 'x<sup>3</sup>')}, а не −${F(1, 'x<sup>3</sup>')}.<br>
+    Быстрое правило: ${F(1, 'x<sup>n</sup>')} → −${F('n', 'x<sup>n+1</sup>')}`},
+  {t: 'Запоминалки для таблицы', ico: '🧠', lv: 1, b: `
+    <b>1. «Ко-» → минус.</b> cos, ctg, arccos, arcctg — у всех в ответе минус.<br><br>
+    <b>2. Пары.</b> sin → cos, cos → −sin. tg → 1/cos², ctg → −1/sin² (внизу «чужая» функция).<br><br>
+    <b>3. eˣ бессмертна</b> — производная та же. aˣ — та же, но × ln a («налог»).<br><br>
+    <b>4. ln x → 1/x.</b> logₐx → 1/(x·ln a) — налог ln a внизу.<br><br>
+    <b>5. Арки.</b> Синусы — с корнем и (1 − x²). Тангенсы — без корня, (1 + x²).<br><br>
+    Учи так: открой «Шпаргалку» → «🙈 Проверь себя» → вспоминай и проверяй нажатием.`},
+  {t: 'Правила: сумма, число', ico: '➕', lv: 3, b: `
+    <b>Сумма:</b> каждое слагаемое — отдельно, знаки сохраняем.
+    <div class="ex1 m">(x<sup>3</sup> + sin x − 5)′ = 3x<sup>2</sup> + cos x − 0<br>= 3x<sup>2</sup> + cos x</div>
+    <b>Число впереди</b> просто ждёт и умножается:
+    <div class="ex1 m">(7 cos x)′ = 7·(−sin x) = −7 sin x</div>
+    <b>Отдельное число</b> исчезает (его производная 0).`},
+  {t: 'Луковица (сложная функция)', ico: '🧅', lv: 4, b: `
+    Если внутри функции сидит не просто x, а что-то ещё — снимаем слои <b>снаружи внутрь</b>:
+    <div class="ex1">1) Внешний слой — по таблице, <b>середину не трогаем</b><br>2) <b>Умножаем</b> на производную середины</div>
+    <div class="ex1 m">(sin 3x)′ = cos 3x · 3 = 3 cos 3x</div>
+    <div class="ex1 m">(x<sup>2</sup>+1)<sup>5</sup> → 5(x<sup>2</sup>+1)<sup>4</sup> · 2x<br>= 10x(x<sup>2</sup>+1)<sup>4</sup></div>
+    <div class="ex1 m">(cos<sup>3</sup>4x)′ = 3cos<sup>2</sup>4x · (−sin 4x) · 4<br>= −12 cos<sup>2</sup>4x · sin 4x</div>
+    Слоёв может быть много — просто умножаешь всё по очереди.`},
+  {t: 'Произведение и дробь', ico: '✖️', lv: 5, b: `
+    <b>Произведение:</b>
+    <div class="ex1 m" style="text-align:center">(u·v)′ = u′·v + u·v′</div>
+    «Первую меняем, вторую оставляем + первую оставляем, вторую меняем».
+    <div class="ex1 m">(x·sin x)′ = 1·sin x + x·cos x</div>
+    <b>Дробь:</b>
+    <div class="ex1 m" style="text-align:center">(u/v)′ = ${F('u′v − uv′', 'v<sup>2</sup>')}</div>
+    Как произведение, но <b>минус</b> посередине и всё делим на <b>квадрат знаменателя</b>. Начинаем всегда с u′ (верх)!
+    <div class="ex1 m">(${F('sin x', 'x')})′ = ${F('cos x·x − sin x·1', X2)}</div>`},
+];
+let OPEN = null;
+function vLessons() {
+  if (OPEN !== null) {
+    const l = LES[OPEN];
+    if (!ST.les[OPEN]) { ST.les[OPEN] = 1; ST.xp += 3; save(); }
+    return `<div class="qtop"><button class="x" onclick="OPEN=null;render()">←</button><div class="hint">Урок ${OPEN + 1} из ${LES.length}</div></div>
+    <div class="card"><h2>${l.ico} ${l.t}</h2><div class="ltext">${l.b}</div></div>
+    <button class="btn" onclick="start(${l.lv})">🎯 Потренироваться (уровень ${l.lv})</button>
+    ${OPEN + 1 < LES.length ? `<button class="btn sec" onclick="OPEN++;render();scrollTo(0,0)">Следующий урок →</button>` : ''}`;
+  }
+  return `<h2 style="margin:4px 4px 12px">Уроки — коротко и просто</h2>` + LES.map((l, i) => `
+    <div class="card les" onclick="OPEN=${i};render();scrollTo(0,0)"><div class="row"><div class="lv"><div class="ic">${l.ico}</div></div><div class="sp"><b>${i + 1}. ${l.t}</b></div>${ST.les[i] ? '<span class="done">✓</span>' : '›'}</div></div>`).join('');
+}
+
+// ---------------- ПРОГРЕСС ----------------
+function vStats() {
+  const days = []; const d = new Date(); d.setDate(d.getDate() - 27);
+  for (let i = 0; i < 28; i++) { const k = d.toLocaleDateString('sv'), v = ST.days[k] || 0; days.push(`<div title="${k}: ${v}" style="height:26px;border-radius:7px;background:${v >= ST.goal ? 'var(--ok)' : v > 0 ? 'rgba(34,197,94,.4)' : 'var(--card2)'}"></div>`); d.setDate(d.getDate() + 1); }
+  return `<div class="card"><h2>📊 Прогресс</h2>
+    <div class="hint">Последние 4 недели (ярко-зелёный — цель дня выполнена)</div>
+    <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:10px">${days.join('')}</div></div>
+    <div class="card"><h3>Точность по уровням</h3>${D.LEVELS.map(L => { const a = lvAcc(L.id); return `<div style="margin-top:10px"><div class="row"><span>${L.ico} ${L.name}</span><span class="sp"></span><span class="hint">${a === null ? 'не начат' : a + '% · ' + stars(L.id)}</span></div><div class="bar"><i style="width:${a || 0}%"></i></div></div>`; }).join('')}</div>
+    <div class="card"><h3>Цель на день</h3><div class="hint">Сколько правильных ответов в день</div>
+    <div class="tog" style="margin:10px 0 0">${[10, 20, 30, 50].map(g => `<button class="${ST.goal === g ? 'on' : ''}" onclick="ST.goal=${g};save();render()">${g}</button>`).join('')}</div></div>
+    <div class="card"><div class="row"><span>Всего очков</span><span class="sp"></span><b>${ST.xp}</b></div><div class="row" style="margin-top:6px"><span>Ошибок на повтор</span><span class="sp"></span><b>${wrongCount()}</b></div></div>`;
+}
+
+const TABS = [['home', '🏠', 'Главная'], ['learn', '📖', 'Уроки'], ['sheet', '📋', 'Шпаргалка'], ['stats', '📊', 'Прогресс']];
+function render() {
+  const v = {home: vHome, train: vTrain, learn: vLessons, sheet: vSheet, stats: vStats}[TAB];
+  $('#app').innerHTML = v();
+  $('#nav').style.display = TAB === 'train' ? 'none' : '';
+  $('#nav').innerHTML = TABS.map(([k, i, n]) => `<button class="${TAB === k ? 'on' : ''}" onclick="TAB='${k}';OPEN=null;render();scrollTo(0,0)"><b>${i}</b>${n}</button>`).join('');
+}
+render();
+</script>
+</body>
+</html>
