@@ -189,7 +189,7 @@
   QUOTS.forEach((p, i) => { GEN['qu' + i] = () => ({ q: p.q, ok: p.ok, wrong: p.w, ex: `Дробь: (u/v)′ = (u′·v − u·v′) / v²<br>u = ${p.u}, u′ = ${p.du}<br>v = ${p.v}, v′ = ${p.dv}<br>(${p.du}·(${p.v}) − ${p.u}·${p.dv}) / (${p.v})² → <b>${p.ok}</b>` }); });
 
   const LEVELS = [
-    { id: 1, ico: '📋', name: 'Таблица', sub: '17 главных формул', keys: TABLE.flatMap((_, i) => ['t' + i, 'r' + i, 'e' + i]) },
+    { id: 1, ico: '📋', name: 'Таблица', sub: '17 формул: сначала формула, потом примеры', keys: TABLE.flatMap((_, i) => ['t' + i, 'r' + i, 'e' + i]) },
     { id: 2, ico: '🔢', name: 'Числа, степени, корни', sub: '5x³, 3/x², 4√x', keys: ['pow', 'pow', 'inv', 'sqrt', 'sqrt', 'root'] },
     { id: 3, ico: '➕', name: 'Суммы', sub: 'x³ + sin x − 5', keys: ['sum2', 'sumc', 'sum3'] },
     { id: 4, ico: '🧅', name: 'Луковица', sub: 'sin 3x, (2x+1)⁵, √(5x+2)', keys: ['sinkx', 'coskx', 'expkx', 'lnkx', 'powkx', 'sqkx', 'sin2', 'cos2', 'tgkx', 'expx2', 'sinx2'] },
@@ -198,13 +198,19 @@
 
   // ---------- Дорожки: учим по одной формуле ----------
   const EX0 = EXS.map(g => g());
-  const T = i => ({ t: TABLE[i].q + ' <small>→</small> ' + TABLE[i].ok, card: `<div class="big2 m">(${TABLE[i].q})′ = ${TABLE[i].ok}</div><div class="cardex">${TABLE[i].ex}</div><div class="ex1 m">Пример: (${EX0[i].q})′ = ${EX0[i].ok}</div>`, keys: ['t' + i, 'e' + i, 'r' + i], seq: ['t' + i, 'e' + i, 'r' + i, 'e' + i, 'e' + i] });
+  const T = i => {
+    const t = TABLE[i], e2 = EXS[i]();
+    return [
+      { t: t.q + ' <small>→</small> ' + t.ok, card: `<div class="big2 m">(${t.q})′ = ${t.ok}</div><div class="cardex">${t.ex}</div>`, keys: ['t' + i, 'r' + i], seq: ['t' + i, 'r' + i, 't' + i, 'r' + i, 't' + i], note: '5 заданий на саму формулу' },
+      { t: '✏️ Примеры: (' + EX0[i].q + ')′', ex: true, card: `<div class="hint">Формула, которую ты только что выучил:</div><div class="big2 m">(${t.q})′ = ${t.ok}</div><div class="hint">Теперь применяем её к примерам:</div><div class="ex1 m">(${EX0[i].q})′ = ${EX0[i].ok}${e2.q !== EX0[i].q ? `<br>(${e2.q})′ = ${e2.ok}` : ''}</div>`, keys: ['e' + i], seq: ['e' + i, 'e' + i, 'e' + i, 'e' + i, 'e' + i], note: '5 примеров на эту формулу' },
+    ];
+  };
   const REV = (name, idx) => ({ t: '🔁 Повтор: ' + name, review: true, card: `<div class="cardex">Повторяем только этот блок:</div>` + idx.map(i => `<div class="m rowf">(${TABLE[i].q})′ = ${TABLE[i].ok}</div>`).join(''), keys: idx.flatMap(i => ['e' + i, 'r' + i, 'e' + i]) });
   const C = (t, formula, ex, keys) => ({ t, card: `<div class="big2 m">${formula}</div><div class="cardex">${ex}</div>`, keys });
   const BLOCKS = [[0, 1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12], [13, 14, 15, 16]];
   const BN = ['числа и степени', 'e и логарифмы', 'тригонометрия', 'арки'];
   const PATHS = {
-    1: BLOCKS.flatMap((b, k) => b.map(T).concat([REV(BN[k], b)])),
+    1: BLOCKS.flatMap((b, k) => b.flatMap(T).concat([REV(BN[k], b)])),
     2: [
       C('Число перед степенью', '(a·x<sup>n</sup>)′ = a·n·x<sup>n−1</sup>', 'Степень вперёд и умножаем на число, у степени минус один.<br>Пример: <span class="m">(5x<sup>3</sup>)′ = 15x<sup>2</sup></span>', ['pow']),
       C('Икс в знаменателе', `${F('a', 'x<sup>n</sup>')} → −${F('a·n', 'x<sup>n+1</sup>')}`, `Дробь = степень с минусом. Не теряй число впереди!<br>Пример: <span class="m">(${F(3, X2)})′ = −${F(6, 'x<sup>3</sup>')}</span>`, ['inv']),

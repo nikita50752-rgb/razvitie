@@ -95,6 +95,10 @@ const KEY = 'deriv-v1';
 const today = () => new Date().toLocaleDateString('sv');
 let ST = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })();
 ST = Object.assign({xp: 0, days: {}, lv: {}, wrong: {}, les: {}, path: {}, goal: 20}, ST);
+// v2: в «Таблице» у каждой формулы стало 2 шага (формула + примеры) — пересчитать пройденное
+if (!ST.pv) { const old = ST.path[1] || 0; let o = 0, n = 0;
+  for (const b of [5, 4, 4, 4]) { for (let f = 0; f < b; f++) if (o < old) { o++; n += 2; } if (o < old) { o++; n++; } }
+  ST.path[1] = n; ST.pv = 2; try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch (e) {} }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch (e) {} if (TG && TG.CloudStorage) try { TG.CloudStorage.setItem('deriv', JSON.stringify(ST)); } catch (e) {} };
 let TG = null;
 TG_READY.then(t => {
@@ -251,8 +255,8 @@ function vPath() {
 function vStep() {
   const s = D.PATHS[PL][PS], P = D.PATHS[PL];
   return `<div class="qtop"><button class="x" onclick="openPath(${PL})">←</button><div class="hint">Шаг ${PS + 1} из ${P.length}</div></div>
-  <div class="card"><div class="hint">${s.review ? 'Повторение' : '🧠 Запомни'}</div>${s.card}</div>
-  <div class="hint" style="margin:0 4px">${s.review ? '8 заданий' : '5 заданий только по этой формуле'}. Нужно 80% верно с первого раза — тогда откроется следующий шаг.</div>
+  <div class="card"><div class="hint">${s.review ? 'Повторение' : s.ex ? '✏️ Примеры' : '🧠 Запомни'}</div>${s.card}</div>
+  <div class="hint" style="margin:0 4px">${s.review ? '8 заданий' : (s.note || '5 заданий только по этой теме')}. Нужно 80% верно с первого раза — тогда откроется следующий шаг.</div>
   <button class="btn" onclick="start(${PL},{lv:${PL},i:${PS}})">🎯 Начать</button>`;
 }
 function vStepDone() {
