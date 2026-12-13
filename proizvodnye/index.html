@@ -77,6 +77,13 @@ sup{font-size:.62em}
 .ltext .m{font-size:19px}
 .ex1{background:var(--card2);border-radius:14px;padding:12px;margin:10px 0;line-height:2}
 .done{color:var(--ok)}
+.big2{font-size:30px;text-align:center;padding:18px 4px;overflow-x:auto}
+.cardex{font-size:16px;line-height:1.8;color:var(--tx)}
+.rowf{font-size:21px;padding:8px 4px;border-bottom:1px solid var(--line)}
+.step{display:flex;gap:12px;align-items:center;padding:12px 14px;margin-bottom:8px;border-radius:16px;background:var(--card);border:1px solid var(--line);cursor:pointer}
+.step .n{width:36px;height:36px;border-radius:50%;background:var(--card2);display:flex;align-items:center;justify-content:center;font-weight:700;flex:none;font-size:14px}
+.step.ok .n{background:var(--ok);color:#fff}.step.cur{border:2px solid var(--acc2)}.step.cur .n{background:var(--grad);color:#fff}
+.step.lock{opacity:.4;cursor:default}.step .tt{font-size:17px;overflow-x:auto}.step.rev{background:var(--card2)}
 </style>
 </head>
 <body>
@@ -87,7 +94,7 @@ const D = window.DERIV, {F, S} = D;
 const KEY = 'deriv-v1';
 const today = () => new Date().toLocaleDateString('sv');
 let ST = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })();
-ST = Object.assign({xp: 0, days: {}, lv: {}, wrong: {}, les: {}, goal: 20}, ST);
+ST = Object.assign({xp: 0, days: {}, lv: {}, wrong: {}, les: {}, path: {}, goal: 20}, ST);
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch (e) {} if (TG && TG.CloudStorage) try { TG.CloudStorage.setItem('deriv', JSON.stringify(ST)); } catch (e) {} };
 let TG = null;
 TG_READY.then(t => {
@@ -115,7 +122,7 @@ let TAB = 'home', SES = null;
 // ---------------- ГЛАВНАЯ ----------------
 function vHome() {
   const td = ST.days[today()] || 0, g = ST.goal;
-  const next = D.LEVELS.find(L => ((ST.lv[L.id] || {}).best || 0) < 80) || D.LEVELS[D.LEVELS.length - 1];
+  const nl = D.LEVELS.find(L => pDone(L.id) < D.PATHS[L.id].length);
   return `
   <div class="card hero">
     <h1>Производные 🚀</h1>
@@ -123,17 +130,17 @@ function vHome() {
     <div class="stats"><div><b>🔥 ${streak()}</b>дней подряд</div><div><b>${td}/${g}</b>сегодня</div><div><b>${ST.xp}</b>очков</div></div>
     <div class="bar"><i style="width:${Math.min(100, 100 * td / g)}%"></i></div>
   </div>
-  <button class="btn" onclick="start(${next.id})">▶ Продолжить: ${next.ico} ${next.name}</button>
+  ${nl ? `<button class="btn" onclick="openStep(${nl.id},${pDone(nl.id)})">▶ Продолжить: ${nl.ico} ${nl.name}, шаг ${pDone(nl.id) + 1} из ${D.PATHS[nl.id].length}</button>` : '<div class="card" style="text-align:center">🏆 Все дорожки пройдены! Тренируйся вперемешку.</div>'}
   ${wrongCount() ? `<button class="btn sec" onclick="start('err')">🔁 Повторить ошибки (${wrongCount()})</button>` : ''}
   <button class="btn sec" onclick="start('mix')">🎲 Всё вперемешку</button>
   <h2 style="margin:18px 4px 10px">Уровни</h2>
   ${D.LEVELS.map(L => { const a = lvAcc(L.id); return `
-  <div class="card lv" onclick="start(${L.id})">
+  <div class="card lv" onclick="openPath(${L.id})">
     <div class="ic">${L.ico}</div>
     <div class="sp"><b>${L.id}. ${L.name}</b><div class="hint m" style="font-family:inherit">${L.sub}</div><div class="stars">${stars(L.id)}</div></div>
-    <div class="pc">${a === null ? '' : a + '%'}</div>
+    <div class="pc">${pDone(L.id)}/${D.PATHS[L.id].length}</div>
   </div>`; }).join('')}
-  <div class="hint" style="text-align:center;margin:6px 0 10px">⭐ — 50%, ⭐⭐ — 80%, ⭐⭐⭐ — без ошибок за подход</div>`;
+  <div class="hint" style="text-align:center;margin:6px 0 10px">Справа — сколько шагов пройдено. Каждый уровень — по одной формуле</div>`;
 }
 
 // ---------------- ТРЕНИРОВКА ----------------
@@ -148,10 +155,10 @@ function pickKeys(mode) {
   while (out.length < 10) { if (!bag.length) bag = pool.slice().sort(() => Math.random() - .5); const k = bag.pop(); if (out[out.length - 1] !== k || pool.length < 2) out.push(k); }
   return out;
 }
-function start(mode) {
-  const keys = pickKeys(mode);
+function start(mode, step) {
+  const keys = step ? stepKeys(step) : pickKeys(mode);
   if (!keys.length) return;
-  SES = {mode, keys, i: 0, ok: 0, firstOk: 0, cur: D.make(keys[0]), ans: null, total: keys.length, retry: 0};
+  SES = {mode, step, keys, i: 0, ok: 0, firstOk: 0, cur: D.make(keys[0]), ans: null, total: keys.length, retry: 0};
   TAB = 'train'; render(); scrollTo(0, 0);
 }
 function lvOf(key) { const L = D.LEVELS.find(L => L.keys.includes(key)); return L ? L.id : 0; }
@@ -183,12 +190,14 @@ function next() {
 }
 function finish() {
   const pct = Math.round(100 * SES.firstOk / SES.total);
-  if (typeof SES.mode === 'number') { const s = ST.lv[SES.mode]; s.best = Math.max(s.best || 0, pct); }
+  if (typeof SES.mode === 'number' && ST.lv[SES.mode]) { const s = ST.lv[SES.mode]; s.best = Math.max(s.best || 0, pct); }
+  if (SES.step && pct >= 80) { const {lv, i} = SES.step; ST.path[lv] = Math.max(pDone(lv), i + 1); }
   ST.xp += 5; save();
   SES.done = pct; render();
 }
 function vTrain() {
   if (!SES) return vHome();
+  if (SES.done !== undefined && SES.step) return vStepDone();
   if (SES.done !== undefined) {
     const p = SES.done, L = D.LEVELS.find(L => L.id === SES.mode);
     const nx = L && D.LEVELS.find(x => x.id === L.id + 1);
@@ -204,12 +213,12 @@ function vTrain() {
   }
   const q = SES.cur, a = SES.ans, right = a !== null && q.opts[a] === q.ok;
   return `
-  <div class="qtop"><button class="x" onclick="TAB='home';SES=null;render()">✕</button>
+  <div class="qtop"><button class="x" onclick="${SES.step ? 'openPath(' + SES.step.lv + ')' : "TAB='home';SES=null;render()"}">✕</button>
     <div class="bar"><i style="width:${100 * SES.i / SES.keys.length}%"></i></div>
     <div class="hint">${SES.i + 1}/${SES.keys.length}</div></div>
   <div class="card task">
-    <div class="hint">${q.again ? '🔁 Ещё раз, похожее' : 'Найди производную'}</div>
-    <div class="y m">y = ${q.q}</div>
+    <div class="hint">${q.again ? '🔁 Ещё раз · ' : ''}${q.ask || 'Найди производную'}</div>
+    <div class="y m">${q.pre || 'y = '}${q.q}</div>
   </div>
   <div class="opts">${q.opts.map((o, i) => {
     let c = ''; if (a !== null) c = o === q.ok ? 'ok' : i === a ? 'bad' : 'dim';
@@ -217,6 +226,48 @@ function vTrain() {
   }).join('')}</div>
   ${a !== null ? `<div class="exp ${right ? 'ok' : 'bad'}"><b>${right ? '✅ Верно!' : '❌ Не так. Правильно: ' + m(q.ok)}</b><br>${q.ex}</div>
   <button class="btn" onclick="next()">Дальше →</button>` : ''}`;
+}
+
+// ---------------- ДОРОЖКИ ----------------
+const pDone = lv => Math.min(ST.path[lv] || 0, D.PATHS[lv].length);
+let PL = 1, PS = 0;
+function openPath(lv) { PL = lv; SES = null; TAB = 'path'; render(); scrollTo(0, 0); }
+function openStep(lv, i) { PL = lv; PS = i; SES = null; TAB = 'step'; render(); scrollTo(0, 0); }
+function stepKeys({lv, i}) {
+  const s = D.PATHS[lv][i];
+  if (s.alt) return [s.keys[0], s.keys[1], s.keys[0], s.keys[1], s.keys[0]];
+  const n = s.review ? 8 : 5, out = []; let bag = [];
+  while (out.length < n) { if (!bag.length) bag = s.keys.slice().sort(() => Math.random() - .5); const k = bag.pop(); if (out[out.length - 1] !== k || s.keys.length < 2) out.push(k); }
+  return out;
+}
+function vPath() {
+  const L = D.LEVELS.find(x => x.id === PL), P = D.PATHS[PL], dn = pDone(PL);
+  return `<div class="qtop"><button class="x" onclick="TAB='home';render()">←</button><div><b>${L.ico} ${L.name}</b><div class="hint">Шаг за шагом: по одной формуле</div></div></div>
+  <div class="card hero" style="padding:12px 16px"><div>Пройдено ${dn} из ${P.length}</div><div class="bar"><i style="width:${100 * dn / P.length}%"></i></div></div>
+  ${P.map((s, i) => { const st = i < dn ? 'ok' : i === dn ? 'cur' : 'lock';
+    return `<div class="step ${st} ${s.review ? 'rev' : ''}" ${st !== 'lock' ? `onclick="openStep(${PL},${i})"` : ''}><div class="n">${st === 'ok' ? '✓' : st === 'lock' ? '🔒' : i + 1}</div><div class="sp tt ${s.review ? '' : 'm'}">${s.t}</div>${st === 'cur' ? '<b style="color:var(--acc2)">›</b>' : ''}</div>`; }).join('')}
+  ${dn >= P.length ? `<button class="btn" onclick="start(${PL})">🎯 Весь уровень вперемешку</button>` : ''}`;
+}
+function vStep() {
+  const s = D.PATHS[PL][PS], P = D.PATHS[PL];
+  return `<div class="qtop"><button class="x" onclick="openPath(${PL})">←</button><div class="hint">Шаг ${PS + 1} из ${P.length}</div></div>
+  <div class="card"><div class="hint">${s.review ? 'Повторение' : '🧠 Запомни'}</div>${s.card}</div>
+  <div class="hint" style="margin:0 4px">${s.review ? '8 заданий' : '5 заданий только по этой формуле'}. Нужно 80% верно с первого раза — тогда откроется следующий шаг.</div>
+  <button class="btn" onclick="start(${PL},{lv:${PL},i:${PS}})">🎯 Начать</button>`;
+}
+function vStepDone() {
+  const {lv, i} = SES.step, P = D.PATHS[lv], p = SES.done, ok = p >= 80, nx = P[i + 1];
+  const nl = D.LEVELS.find(x => x.id === lv + 1);
+  return `<div class="card" style="text-align:center;padding:26px 16px">
+    <div class="big">${ok ? (p === 100 ? '🏆' : '🎉') : '📚'}</div>
+    <h1>${ok ? 'Шаг пройден!' : 'Почти! Нужно 80%'}</h1>
+    <div class="hint">${p}% верно с первого раза${ok ? '' : '. Посмотри формулу ещё раз и попробуй снова.'}</div>
+  </div>
+  ${ok ? (nx ? `<button class="btn" onclick="openStep(${lv},${i + 1})">🔓 Следующий шаг: <span class="m">${nx.t}</span></button>`
+           : nl ? `<button class="btn" onclick="openPath(${nl.id})">🏁 Уровень пройден! Дальше: ${nl.ico} ${nl.name}</button>` : `<button class="btn" onclick="TAB='home';SES=null;render()">🏆 Все уровни пройдены!</button>`)
+       : `<button class="btn" onclick="openStep(${lv},${i})">🔁 Посмотреть формулу и ещё раз</button>`}
+  ${ok ? `<button class="btn sec" onclick="start(${lv},{lv:${lv},i:${i}})">🔁 Повторить этот шаг</button>` : ''}
+  <button class="btn sec" onclick="openPath(${lv})">🗺 К дорожке</button>`;
 }
 
 // ---------------- ШПАРГАЛКА ----------------
@@ -316,7 +367,7 @@ function vLessons() {
     if (!ST.les[OPEN]) { ST.les[OPEN] = 1; ST.xp += 3; save(); }
     return `<div class="qtop"><button class="x" onclick="OPEN=null;render()">←</button><div class="hint">Урок ${OPEN + 1} из ${LES.length}</div></div>
     <div class="card"><h2>${l.ico} ${l.t}</h2><div class="ltext">${l.b}</div></div>
-    <button class="btn" onclick="start(${l.lv})">🎯 Потренироваться (уровень ${l.lv})</button>
+    <button class="btn" onclick="openPath(${l.lv})">🎯 Потренироваться (уровень ${l.lv})</button>
     ${OPEN + 1 < LES.length ? `<button class="btn sec" onclick="OPEN++;render();scrollTo(0,0)">Следующий урок →</button>` : ''}`;
   }
   return `<h2 style="margin:4px 4px 12px">Уроки — коротко и просто</h2>` + LES.map((l, i) => `
@@ -338,7 +389,7 @@ function vStats() {
 
 const TABS = [['home', '🏠', 'Главная'], ['learn', '📖', 'Уроки'], ['sheet', '📋', 'Шпаргалка'], ['stats', '📊', 'Прогресс']];
 function render() {
-  const v = {home: vHome, train: vTrain, learn: vLessons, sheet: vSheet, stats: vStats}[TAB];
+  const v = {home: vHome, train: vTrain, learn: vLessons, sheet: vSheet, stats: vStats, path: vPath, step: vStep}[TAB];
   $('#app').innerHTML = v();
   $('#nav').style.display = TAB === 'train' ? 'none' : '';
   $('#nav').innerHTML = TABS.map(([k, i, n]) => `<button class="${TAB === k ? 'on' : ''}" onclick="TAB='${k}';OPEN=null;render();scrollTo(0,0)"><b>${i}</b>${n}</button>`).join('');

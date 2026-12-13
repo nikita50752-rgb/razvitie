@@ -41,6 +41,15 @@
 
   const GEN = {};
   TABLE.forEach((t, i) => { GEN['t' + i] = () => ({ q: t.q, ok: t.ok, wrong: t.w, ex: t.ex }); });
+  // Обратный вопрос: «чья это производная?»
+  TABLE.forEach((t, i) => {
+    GEN['r' + i] = () => {
+      const blk = BLOCKS.find(b => b.includes(i)) || [];
+      const near = blk.filter(j => j !== i).sort(() => Math.random() - .5);
+      const far = TABLE.map((_, j) => j).filter(j => j !== i && !blk.includes(j)).sort(() => Math.random() - .5);
+      return { ask: 'Чья это производная?', pre: '(?)′ = ', q: t.ok, ok: t.q, wrong: near.concat(far).map(j => TABLE[j].q), ex: `(${t.q})′ = ${t.ok}.<br>${t.ex}` };
+    };
+  });
 
   // ---------- Уровень 2: числа, степени, корни ----------
   GEN.pow = () => {
@@ -91,8 +100,12 @@
     tg: () => ({ f: { s: 1, b: 'tg x' }, d: { s: 1, b: F(1, 'cos<sup>2</sup>x') }, w: { s: 1, b: F(1, 'sin<sup>2</sup>x') }, h: 'по таблице' }),
     inv: () => ({ f: { s: 1, b: F(1, 'x') }, d: { s: -1, b: F(1, X2) }, w: { s: 1, b: F(1, X2) }, h: 'x<sup>−1</sup> → −x<sup>−2</sup>' }),
   };
-  GEN.sum = () => {
-    const kinds = Object.keys(TERMS).sort(() => Math.random() - .5).slice(0, 3);
+  GEN.sum2 = () => GEN.sum(2);
+  GEN.sum3 = () => GEN.sum(3);
+  GEN.sumc = () => GEN.sum(2, 'c');
+  GEN.sum = (cnt = 3, must) => {
+    let kinds = Object.keys(TERMS).filter(k => k !== must).sort(() => Math.random() - .5).slice(0, must ? cnt - 1 : cnt);
+    if (must) kinds.push(must);
     kinds.sort((a, b) => (a === 'c') - (b === 'c')); // число — в конец
     const ts = kinds.map((k, i) => {
       const t = TERMS[k](); const sg = i === 0 ? 1 : pick([1, -1]);
@@ -100,8 +113,8 @@
     });
     const ok = join(ts.map(t => t.d));
     const wrong = ts.map((_, j) => join(ts.map((t, i) => i === j ? t.w : t.d)));
-    const fi = ts.findIndex(t => t.d);
-    wrong.push(join(ts.map((t, i) => i === fi ? { s: -t.d.s, b: t.d.b } : t.d)));
+    ts.forEach((t, fi) => { if (t.d) wrong.push(join(ts.map((u, i) => i === fi ? { s: -u.d.s, b: u.d.b } : u.d))); });
+    wrong.push(join(ts.map(t => t.w)));
     const ex = 'Каждое слагаемое — отдельно:<br>' + ts.map(t =>
       `(${t.f.b})′ = ${t.d ? (t.d.s * t.f.s < 0 ? M : '') + t.d.b : '0'} <span class="h">— ${t.h}</span>`).join('<br>') +
       '<br>Знаки + и − между ними сохраняем.';
@@ -152,12 +165,51 @@
   QUOTS.forEach((p, i) => { GEN['qu' + i] = () => ({ q: p.q, ok: p.ok, wrong: p.w, ex: `Дробь: (u/v)′ = (u′·v − u·v′) / v²<br>u = ${p.u}, u′ = ${p.du}<br>v = ${p.v}, v′ = ${p.dv}<br>(${p.du}·(${p.v}) − ${p.u}·${p.dv}) / (${p.v})² → <b>${p.ok}</b>` }); });
 
   const LEVELS = [
-    { id: 1, ico: '📋', name: 'Таблица', sub: '17 главных формул', keys: TABLE.map((_, i) => 't' + i) },
+    { id: 1, ico: '📋', name: 'Таблица', sub: '17 главных формул', keys: TABLE.flatMap((_, i) => ['t' + i, 'r' + i]) },
     { id: 2, ico: '🔢', name: 'Числа, степени, корни', sub: '5x³, 3/x², 4√x', keys: ['pow', 'pow', 'inv', 'sqrt', 'sqrt', 'root'] },
-    { id: 3, ico: '➕', name: 'Суммы', sub: 'x³ + sin x − 5', keys: ['sum'] },
+    { id: 3, ico: '➕', name: 'Суммы', sub: 'x³ + sin x − 5', keys: ['sum2', 'sumc', 'sum3'] },
     { id: 4, ico: '🧅', name: 'Луковица', sub: 'sin 3x, (2x+1)⁵, √(5x+2)', keys: ['sinkx', 'coskx', 'expkx', 'lnkx', 'powkx', 'sqkx', 'sin2', 'cos2', 'tgkx', 'expx2', 'sinx2'] },
     { id: 5, ico: '✖️', name: 'Произведение и дробь', sub: 'x·sin x, eˣ/x', keys: PRODS.map((_, i) => 'pr' + i).concat(QUOTS.map((_, i) => 'qu' + i)) },
   ];
+
+  // ---------- Дорожки: учим по одной формуле ----------
+  const T = i => ({ t: TABLE[i].q + ' <small>→</small> ' + TABLE[i].ok, card: `<div class="big2 m">(${TABLE[i].q})′ = ${TABLE[i].ok}</div><div class="cardex">${TABLE[i].ex}</div>`, keys: ['t' + i, 'r' + i], alt: true });
+  const REV = (name, idx) => ({ t: '🔁 Повтор: ' + name, review: true, card: `<div class="cardex">Повторяем только этот блок:</div>` + idx.map(i => `<div class="m rowf">(${TABLE[i].q})′ = ${TABLE[i].ok}</div>`).join(''), keys: idx.flatMap(i => ['t' + i, 'r' + i]) });
+  const C = (t, formula, ex, keys) => ({ t, card: `<div class="big2 m">${formula}</div><div class="cardex">${ex}</div>`, keys });
+  const BLOCKS = [[0, 1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12], [13, 14, 15, 16]];
+  const BN = ['числа и степени', 'e и логарифмы', 'тригонометрия', 'арки'];
+  const PATHS = {
+    1: BLOCKS.flatMap((b, k) => b.map(T).concat([REV(BN[k], b)])),
+    2: [
+      C('Число перед степенью', '(a·x<sup>n</sup>)′ = a·n·x<sup>n−1</sup>', 'Степень вперёд и умножаем на число, у степени минус один.<br>Пример: <span class="m">(5x<sup>3</sup>)′ = 15x<sup>2</sup></span>', ['pow']),
+      C('Икс в знаменателе', `${F('a', 'x<sup>n</sup>')} → −${F('a·n', 'x<sup>n+1</sup>')}`, `Дробь = степень с минусом. Не теряй число впереди!<br>Пример: <span class="m">(${F(3, X2)})′ = −${F(6, 'x<sup>3</sup>')}</span>`, ['inv']),
+      C('Число перед корнем', `(a√x)′ = ${F('a', '2' + S('x'))}`, `Число идёт <b>наверх</b>, двойка остаётся внизу. Если можно — сокращаем.<br>Пример: <span class="m">(4√x)′ = ${F(4, '2' + S('x'))} = ${F(2, S('x'))}</span>`, ['sqrt']),
+      C('Корни 3-й и 4-й степени', `(<sup class="ri">3</sup>${S('x')})′ = ${F(1, '3<sup class="ri">3</sup>' + S(X2))}`, 'Внизу — цифра корня, под корнем степень на 1 меньше.', ['root']),
+      { t: '🔁 Повтор уровня', review: true, card: '<div class="cardex">Всё вперемешку, но только из этого уровня.</div>', keys: ['pow', 'inv', 'sqrt', 'root'] },
+    ],
+    3: [
+      C('Два слагаемых', '(u + v)′ = u′ + v′', 'Каждое — отдельно, знаки сохраняем.<br>Пример: <span class="m">(x<sup>3</sup> − sin x)′ = 3x<sup>2</sup> − cos x</span>', ['sum2']),
+      C('Число в конце исчезает', '(… + 5)′ = … + 0', 'Отдельное число → 0, его просто не пишем.<br>Пример: <span class="m">(x<sup>2</sup> + 7)′ = 2x</span>', ['sumc']),
+      C('Три слагаемых', '(u + v − w)′ = u′ + v′ − w′', 'Так же, только длиннее. Следи за минусом у cos!', ['sum3']),
+    ],
+    4: [
+      C('sin kx', '(sin 3x)′ = 3 cos 3x', 'Снаружи sin → cos (середину не трогаем), × производная середины (3x)′ = 3.', ['sinkx']),
+      C('cos kx', '(cos 3x)′ = −3 sin 3x', 'cos → −sin, × (3x)′ = 3. Минус не теряем!', ['coskx']),
+      C('e в степени kx', '(e<sup>3x</sup>)′ = 3e<sup>3x</sup>', 'eˣ не меняется, × производная степени.', ['expkx', 'expx2']),
+      C('ln(kx + b)', `(ln(2x + 1))′ = ${F(2, '2x + 1')}`, 'ln → 1/(середина), производная середины — наверх.', ['lnkx']),
+      { t: '🔁 Повтор: sin, cos, e, ln', review: true, card: '<div class="cardex">Только 4 прошлых типа вперемешку.</div>', keys: ['sinkx', 'coskx', 'expkx', 'lnkx'] },
+      C('Скобка в степени', '((2x + 1)<sup>5</sup>)′ = 10(2x + 1)<sup>4</sup>', 'Степень вперёд, у степени минус 1, скобку не трогаем, × (2x + 1)′ = 2.', ['powkx']),
+      C('Корень из скобки', `(${S('5x + 2')})′ = ${F(5, '2' + S('5x + 2'))}`, 'Корень → 1/(2√…), производная середины — наверх.', ['sqkx']),
+      C('sin²x и cos²x', '(sin<sup>2</sup>x)′ = 2 sin x·cos x', 'sin²x = (sin x)². Снаружи квадрат → 2 sin x, × (sin x)′ = cos x.', ['sin2', 'cos2']),
+      C('tg kx и sin(x²)', `(tg 3x)′ = ${F(3, 'cos<sup>2</sup>3x')}`, 'Тот же приём: снаружи по таблице, × производная середины.', ['tgkx', 'sinx2']),
+      { t: '🔁 Повтор уровня', review: true, card: '<div class="cardex">Все луковицы вперемешку.</div>', keys: ['sinkx', 'coskx', 'expkx', 'lnkx', 'powkx', 'sqkx', 'sin2', 'cos2', 'tgkx', 'expx2', 'sinx2'] },
+    ],
+    5: [
+      C('Произведение', '(u·v)′ = u′·v + u·v′', 'Первую меняем, вторую оставляем + первую оставляем, вторую меняем.<br>Пример: <span class="m">(x·sin x)′ = sin x + x cos x</span>', PRODS.map((_, i) => 'pr' + i)),
+      C('Дробь', `(u/v)′ = ${F('u′v − uv′', 'v<sup>2</sup>')}`, 'Начинаем с u′ (верх), посередине минус, внизу квадрат знаменателя.', QUOTS.map((_, i) => 'qu' + i)),
+      { t: '🔁 Повтор уровня', review: true, card: '<div class="cardex">Произведения и дроби вперемешку.</div>', keys: PRODS.map((_, i) => 'pr' + i).concat(QUOTS.map((_, i) => 'qu' + i)) },
+    ],
+  };
 
   // Собрать вопрос: 4 разных варианта, правильный среди них
   function make(key) {
@@ -166,8 +218,8 @@
     for (const w of g.wrong) { if (!seen.has(w)) { seen.add(w); opts.push(w); } if (opts.length === 3) break; }
     opts.push(g.ok);
     opts.sort(() => Math.random() - .5);
-    return { key, q: g.q, ok: g.ok, opts, ex: g.ex };
+    return { key, q: g.q, ok: g.ok, opts, ex: g.ex, ask: g.ask, pre: g.pre };
   }
 
-  root.DERIV = { GEN, LEVELS, TABLE, make, F, S };
+  root.DERIV = { GEN, LEVELS, TABLE, PATHS, make, F, S };
 })(typeof window !== 'undefined' ? window : globalThis);
