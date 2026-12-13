@@ -235,7 +235,7 @@ function openPath(lv) { PL = lv; SES = null; TAB = 'path'; render(); scrollTo(0,
 function openStep(lv, i) { PL = lv; PS = i; SES = null; TAB = 'step'; render(); scrollTo(0, 0); }
 function stepKeys({lv, i}) {
   const s = D.PATHS[lv][i];
-  if (s.alt) return [s.keys[0], s.keys[1], s.keys[0], s.keys[1], s.keys[0]];
+  if (s.seq) return s.seq.slice();
   const n = s.review ? 8 : 5, out = []; let bag = [];
   while (out.length < n) { if (!bag.length) bag = s.keys.slice().sort(() => Math.random() - .5); const k = bag.pop(); if (out[out.length - 1] !== k || s.keys.length < 2) out.push(k); }
   return out;

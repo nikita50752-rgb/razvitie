@@ -51,6 +51,30 @@
     };
   });
 
+  // Примеры к каждой формуле таблицы (с конкретными числами)
+  const S1X = S('1 − ' + X2), P1X = '1 + ' + X2;
+  const mul = (a, tab, res) => `Число ${a} просто ждёт и умножается.<br>(${tab})′ = ${res.tab} → ответ: <b>${res.ans}</b>`;
+  const EXS = [
+    () => { const c = pick(['' + R(2, 99), M + R(2, 20), 'π', S('2'), 'e<sup>2</sup>', 'ln 5', 'sin 1', F(1, 3)]); return { q: c, ok: '0', wrong: [c === '1' ? '2' : '1', 'x', c + 'x', '1'], ex: `${c} — это просто число (не зависит от x). Производная любого числа = 0.` }; },
+    () => { const a = R(2, 15); return { q: a + 'x', ok: '' + a, wrong: ['x', '1', a + 'x', '0'], ex: `x′ = 1, число ${a} умножается: ${a}·1 = <b>${a}</b>` }; },
+    () => { const n = R(2, 12); return { q: pw(n), ok: cf(n, pw(n - 1)), wrong: [cf(n, pw(n)), pw(n - 1), cf(n, pw(n + 1)), cf(n - 1 === 1 ? n + 1 : n - 1, pw(n - 1))], ex: `Степень ${n} — вперёд, у степени ${n} − 1 = ${n - 1}.<br>Ответ: <b>${cf(n, pw(n - 1))}</b>` }; },
+    () => GEN.sqrt(),
+    () => { const a = R(2, 9); const ok = neg(F(a, X2)); return { q: F(a, 'x'), ok, wrong: [F(a, X2), neg(F(a, 'x')), neg(F(1, a + X2)), a + ' ln x'], ex: `${F(a, 'x')} = ${a}·${F(1, 'x')}. ${mul(a, F(1, 'x'), { tab: neg(F(1, X2)), ans: ok })}` }; },
+    () => { const a = R(2, 9); return { q: a + 'e<sup>x</sup>', ok: a + 'e<sup>x</sup>', wrong: ['e<sup>x</sup>', a + 'x·e<sup>x−1</sup>', '' + a, a + 'x·e<sup>x</sup>'], ex: mul(a, 'e<sup>x</sup>', { tab: 'e<sup>x</sup>', ans: a + 'e<sup>x</sup>' }) }; },
+    () => { const b = R(2, 10); return { q: b + '<sup>x</sup>', ok: `${b}<sup>x</sup>·ln ${b}`, wrong: [`x·${b}<sup>x−1</sup>`, `${b}<sup>x</sup>`, F(`${b}<sup>x</sup>`, 'ln ' + b), `${b}<sup>x</sup>·ln x`], ex: `Это aˣ, где a = ${b}. (aˣ)′ = aˣ·ln a → <b>${b}<sup>x</sup>·ln ${b}</b><br>⚠️ Не путай с xⁿ: тут x наверху, в степени!` }; },
+    () => { const a = R(2, 9); return { q: a + ' ln x', ok: F(a, 'x'), wrong: [F(1, a + 'x'), neg(F(a, X2)), F(a, 'ln x'), '' + a], ex: mul(a, 'ln x', { tab: F(1, 'x'), ans: F(a, 'x') }) }; },
+    () => { const b = R(2, 10); return { q: 'log<sub>' + b + '</sub>x', ok: F(1, 'x·ln ' + b), wrong: [F(1, 'x'), F('ln ' + b, 'x'), 'x·ln ' + b, F(1, b + 'x')], ex: `Это logₐx, где a = ${b}. (logₐx)′ = 1/(x·ln a) → <b>${F(1, 'x·ln ' + b)}</b>` }; },
+    () => { const a = R(2, 9); return { q: a + ' sin x', ok: a + ' cos x', wrong: [M + a + ' cos x', 'cos x', a + ' sin x', M + a + ' sin x'], ex: mul(a, 'sin x', { tab: 'cos x', ans: a + ' cos x' }) }; },
+    () => { const a = R(2, 9); return { q: a + ' cos x', ok: M + a + ' sin x', wrong: [a + ' sin x', M + 'sin x', M + a + ' cos x', a + ' cos x'], ex: mul(a, 'cos x', { tab: M + 'sin x', ans: M + a + ' sin x' }) + '<br>«Ко-» → минус!' }; },
+    () => { const a = R(2, 9); return { q: a + ' tg x', ok: F(a, 'cos<sup>2</sup>x'), wrong: [neg(F(a, 'cos<sup>2</sup>x')), F(a, 'sin<sup>2</sup>x'), F(1, a + 'cos<sup>2</sup>x')], ex: mul(a, 'tg x', { tab: F(1, 'cos<sup>2</sup>x'), ans: F(a, 'cos<sup>2</sup>x') }) + '<br>Число идёт наверх.' }; },
+    () => { const a = R(2, 9); return { q: a + ' ctg x', ok: neg(F(a, 'sin<sup>2</sup>x')), wrong: [F(a, 'sin<sup>2</sup>x'), neg(F(a, 'cos<sup>2</sup>x')), neg(F(1, a + 'sin<sup>2</sup>x'))], ex: mul(a, 'ctg x', { tab: neg(F(1, 'sin<sup>2</sup>x')), ans: neg(F(a, 'sin<sup>2</sup>x')) }) + '<br>«Ко-» → минус, число наверх.' }; },
+    () => { const a = R(2, 9); return { q: a + ' arcsin x', ok: F(a, S1X), wrong: [neg(F(a, S1X)), F(a, P1X), F(1, a + S1X)], ex: mul(a, 'arcsin x', { tab: F(1, S1X), ans: F(a, S1X) }) }; },
+    () => { const a = R(2, 9); return { q: a + ' arccos x', ok: neg(F(a, S1X)), wrong: [F(a, S1X), neg(F(a, P1X)), neg(F(1, a + S1X))], ex: mul(a, 'arccos x', { tab: neg(F(1, S1X)), ans: neg(F(a, S1X)) }) + '<br>«Ко-» → минус.' }; },
+    () => { const a = R(2, 9); return { q: a + ' arctg x', ok: F(a, P1X), wrong: [neg(F(a, P1X)), F(a, S1X), F(1, a + '(' + P1X + ')')], ex: mul(a, 'arctg x', { tab: F(1, P1X), ans: F(a, P1X) }) }; },
+    () => { const a = R(2, 9); return { q: a + ' arcctg x', ok: neg(F(a, P1X)), wrong: [F(a, P1X), neg(F(a, S1X)), neg(F(1, a + '(' + P1X + ')'))], ex: mul(a, 'arcctg x', { tab: neg(F(1, P1X)), ans: neg(F(a, P1X)) }) + '<br>«Ко-» → минус.' }; },
+  ];
+  EXS.forEach((g, i) => { GEN['e' + i] = () => Object.assign({ ask: '✏️ Пример — найди производную' }, g()); });
+
   // ---------- Уровень 2: числа, степени, корни ----------
   GEN.pow = () => {
     const a = R(1, 9), n = R(2, 9);
@@ -165,7 +189,7 @@
   QUOTS.forEach((p, i) => { GEN['qu' + i] = () => ({ q: p.q, ok: p.ok, wrong: p.w, ex: `Дробь: (u/v)′ = (u′·v − u·v′) / v²<br>u = ${p.u}, u′ = ${p.du}<br>v = ${p.v}, v′ = ${p.dv}<br>(${p.du}·(${p.v}) − ${p.u}·${p.dv}) / (${p.v})² → <b>${p.ok}</b>` }); });
 
   const LEVELS = [
-    { id: 1, ico: '📋', name: 'Таблица', sub: '17 главных формул', keys: TABLE.flatMap((_, i) => ['t' + i, 'r' + i]) },
+    { id: 1, ico: '📋', name: 'Таблица', sub: '17 главных формул', keys: TABLE.flatMap((_, i) => ['t' + i, 'r' + i, 'e' + i]) },
     { id: 2, ico: '🔢', name: 'Числа, степени, корни', sub: '5x³, 3/x², 4√x', keys: ['pow', 'pow', 'inv', 'sqrt', 'sqrt', 'root'] },
     { id: 3, ico: '➕', name: 'Суммы', sub: 'x³ + sin x − 5', keys: ['sum2', 'sumc', 'sum3'] },
     { id: 4, ico: '🧅', name: 'Луковица', sub: 'sin 3x, (2x+1)⁵, √(5x+2)', keys: ['sinkx', 'coskx', 'expkx', 'lnkx', 'powkx', 'sqkx', 'sin2', 'cos2', 'tgkx', 'expx2', 'sinx2'] },
@@ -173,8 +197,9 @@
   ];
 
   // ---------- Дорожки: учим по одной формуле ----------
-  const T = i => ({ t: TABLE[i].q + ' <small>→</small> ' + TABLE[i].ok, card: `<div class="big2 m">(${TABLE[i].q})′ = ${TABLE[i].ok}</div><div class="cardex">${TABLE[i].ex}</div>`, keys: ['t' + i, 'r' + i], alt: true });
-  const REV = (name, idx) => ({ t: '🔁 Повтор: ' + name, review: true, card: `<div class="cardex">Повторяем только этот блок:</div>` + idx.map(i => `<div class="m rowf">(${TABLE[i].q})′ = ${TABLE[i].ok}</div>`).join(''), keys: idx.flatMap(i => ['t' + i, 'r' + i]) });
+  const EX0 = EXS.map(g => g());
+  const T = i => ({ t: TABLE[i].q + ' <small>→</small> ' + TABLE[i].ok, card: `<div class="big2 m">(${TABLE[i].q})′ = ${TABLE[i].ok}</div><div class="cardex">${TABLE[i].ex}</div><div class="ex1 m">Пример: (${EX0[i].q})′ = ${EX0[i].ok}</div>`, keys: ['t' + i, 'e' + i, 'r' + i], seq: ['t' + i, 'e' + i, 'r' + i, 'e' + i, 'e' + i] });
+  const REV = (name, idx) => ({ t: '🔁 Повтор: ' + name, review: true, card: `<div class="cardex">Повторяем только этот блок:</div>` + idx.map(i => `<div class="m rowf">(${TABLE[i].q})′ = ${TABLE[i].ok}</div>`).join(''), keys: idx.flatMap(i => ['e' + i, 'r' + i, 'e' + i]) });
   const C = (t, formula, ex, keys) => ({ t, card: `<div class="big2 m">${formula}</div><div class="cardex">${ex}</div>`, keys });
   const BLOCKS = [[0, 1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12], [13, 14, 15, 16]];
   const BN = ['числа и степени', 'e и логарифмы', 'тригонометрия', 'арки'];
