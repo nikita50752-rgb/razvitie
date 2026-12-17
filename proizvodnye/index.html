@@ -213,6 +213,24 @@ function frac() { // 1-е нажатие: ▢/▢; дальше — перепр
   }
   ins('()/()'); INP.c -= 4; updInp();
 }
+function openAt() { // позиция незакрытой «(» слева от курсора (или −1)
+  let dep = 0, i = INP.c - 1;
+  for (; i >= 0; i--) { const ch = INP.s[i]; if (ch === ')') dep++; else if (ch === '(') { if (!dep) break; dep--; } }
+  return i;
+}
+function exitGroup() { // выйти из скобки, в которой стоит курсор
+  let dep = 0, j = INP.c;
+  for (; j < INP.s.length; j++) { const ch = INP.s[j]; if (ch === '(') dep++; else if (ch === ')') { if (!dep) break; dep--; } }
+  if (j < INP.s.length) { tick(); INP.c = j + 1; updInp(); } else ins(')');
+}
+function powKey() { // □ⁿ: 1-е нажатие — степень, 2-е — выйти из степени
+  const i = openAt();
+  if (i > 0 && INP.s[i - 1] === '^') exitGroup(); else ins('^(');
+}
+function right() { // ▶: в конце строки закрывает открытую скобку
+  if (INP.c === INP.s.length && openAt() >= 0) { ins(')'); return; }
+  mv(1);
+}
 function mv(d) { tick(); INP.c = Math.max(0, Math.min(INP.s.length, INP.c + d)); updInp(); }
 function clr() { INP = {s: '', c: 0}; updInp(); }
 function tapRaw(e) {
@@ -246,8 +264,8 @@ function vKb(q) {
   <div class="kgrid">
   ${b('7', I('7'))}${b('8', I('8'))}${b('9', I('9'))}${b('(', I('('), 'op')}${b(')', I(')'), 'op')}${b('⌫', 'bs()', 'dl')}
   ${b('4', I('4'))}${b('5', I('5'))}${b('6', I('6'))}${b('·', I('·'), 'op')}${b(F('▢', '▢'), 'frac()', 'op fk')}${b('◀', 'mv(-1)', 'op')}
-  ${b('1', I('1'))}${b('2', I('2'))}${b('3', I('3'))}${b('+', I('+'), 'op')}${b('−', I('−'), 'op')}${b('▶', 'mv(1)', 'op')}
-  ${b('0', I('0'))}${b('x', I('x'))}${b('□²', I('^2'), 'op')}${b('□ⁿ', I('^('), 'op')}${b('√', I('√('))}${b('eˣ', I('e^('))}
+  ${b('1', I('1'))}${b('2', I('2'))}${b('3', I('3'))}${b('+', I('+'), 'op')}${b('−', I('−'), 'op')}${b('▶', 'right()', 'op')}
+  ${b('0', I('0'))}${b('x', I('x'))}${b('□²', I('^2'), 'op')}${b('□ⁿ', 'powKey()', 'op')}${b('√', I('√('))}${b('eˣ', I('e^('))}
   </div></div>`;
 }
 function hintParts(q) {
@@ -293,7 +311,7 @@ document.addEventListener('keydown', e => {
   if (SES.ans !== null) { if (e.key === 'Enter') next(); return; }
   if (e.key === 'Backspace') { bs(); e.preventDefault(); return; }
   if (e.key === 'ArrowLeft') { mv(-1); return; }
-  if (e.key === 'ArrowRight') { mv(1); return; }
+  if (e.key === 'ArrowRight') { right(); return; }
   if (e.key === 'Enter') { submit(); return; }
   if (e.key.length === 1) { ins({'*': '·', '-': '−'}[e.key] || e.key); e.preventDefault(); }
 });
@@ -487,7 +505,7 @@ LES.push(
   {t: 'Как набирать ответ', ico: '⌨️', lv: 2, b: `
     Ответ пишешь сам — кнопками внизу. Засчитывается <b>любая верная запись</b>, не обязательно как в учебнике.
     <div class="ex1"><b>▢/▢</b> — дробь. Нажал → пишешь числитель → ещё раз → знаменатель → ещё раз → вышел из дроби.<br>
-    <b>□²</b> — квадрат того, что слева. <b>□ⁿ</b> — любая степень: потом цифру и при нужде скобку.<br>
+    <b>□²</b> — квадрат того, что слева. <b>□ⁿ</b> — степень: нажал → пишешь показатель → нажал ещё раз → вышел из степени (то же делает ▶ в конце строки).<br>
     <b>√</b>, <b>sin</b>, <b>ln</b>… сами ставят «(». Закрывать в конце не обязательно — серые «)» допишутся сами.<br>
     <b>Нажми на текст</b>, чтобы поставить курсор в нужное место. ◀ ▶ — сдвиг на 1 знак.</div>
     Под полем ответ виден «как в тетради» — сверяйся с ним, правильно ли легли скобки.<br>
