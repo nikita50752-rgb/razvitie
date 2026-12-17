@@ -49,6 +49,7 @@
         throw err(`непонятная буква «${c}»`);
       }
       if ('+-*/^()_'.includes(c)) { T.push({ k: c }); i++; continue; }
+      if (c === '□') { T.push({ k: 'var', v: '□' }); i++; continue; }
       if (c === '√') { T.push({ k: 'fn', v: 'sqrt' }); i++; continue; }
       throw err(`непонятный знак «${c}»`);
     }

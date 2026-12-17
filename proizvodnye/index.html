@@ -99,6 +99,7 @@ sup{font-size:.62em}
 .fnrow button.let{background:#33275f;color:#d6c9ff;font-weight:700}
 .kgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
 .kgrid button{background:var(--card2);border-radius:12px;padding:12px 0;font-size:20px;font-family:"Cambria Math",Cambria,"Times New Roman",serif}
+.kgrid button.fk{font-size:15px;line-height:1}.kgrid button.fk .fr{font-size:1em}
 .kgrid button.op{background:#202b52}.kgrid button.dl{background:#4a2333}
 .kgrid button:active,.fnrow button:active{filter:brightness(1.6)}
 .acts{display:grid;grid-template-columns:1fr 1.6fr;gap:8px;margin-top:8px}.acts .btn{margin:0}
@@ -197,6 +198,16 @@ function bs() {
   const mm = INP.s.slice(0, INP.c).match(/(arcsin|arccos|arcctg|arctg|sin|cos|ctg|tg|ln|√|e\^)\($|log_$|[\s\S]$/);
   const L = mm[0].length; INP.s = INP.s.slice(0, INP.c - L) + INP.s.slice(INP.c); INP.c -= L; updInp();
 }
+function frac() { // 1-е нажатие: ▢/▢; дальше — перепрыгнуть в знаменатель / выйти из дроби
+  const after = INP.s.slice(INP.c);
+  if (after.startsWith(')/(')) { INP.c += 3; updInp(); return; }
+  if (after.startsWith(')')) { // курсор в знаменателе? ищем незакрытую «(» слева
+    let dep = 0, i = INP.c - 1;
+    for (; i >= 0; i--) { const ch = INP.s[i]; if (ch === ')') dep++; else if (ch === '(') { if (!dep) break; dep--; } }
+    if (i > 0 && INP.s[i - 1] === '/') { INP.c += 1; updInp(); return; }
+  }
+  ins('()/()'); INP.c -= 4; updInp();
+}
 function mv(d) { INP.c = Math.max(0, Math.min(INP.s.length, INP.c + d)); updInp(); }
 function clr() { INP = {s: '', c: 0}; updInp(); }
 function updInp() {
@@ -204,7 +215,7 @@ function updInp() {
   r.innerHTML = INP.s ? esc(INP.s.slice(0, INP.c)) + '<i class="car"></i>' + esc(INP.s.slice(INP.c)) : '<i class="car"></i><span class="ph">набери ответ кнопками ниже</span>';
   let h = '';
   if (INP.s.trim()) {
-    try { h = m((SES.cur.rev ? 'y = ' : 'y′ = ') + MX.H(MX.parse(INP.s))); }
+    try { h = m((SES.cur.rev ? 'y = ' : 'y′ = ') + MX.H(MX.parse(INP.s.replace(/\(\)/g, '(□)')))); }
     catch (e) { h = e.msg === 'не дописано' || /нужно, от чего/.test(e.msg || '') ? '<span class="hint">…</span>' : '<span class="perr">' + (e.msg || '…') + '</span>'; }
   }
   p.innerHTML = h || '<span class="hint" style="font-size:14px">тут ответ будет виден красиво — как в тетради</span>';
@@ -215,7 +226,7 @@ function vKb(q) {
   return `<div class="kb"><div class="fnrow">${q.letters.map(l => b(l, I(l), 'let')).join('')}${fns.map(([l, t]) => b(l, I(t))).join('')}${b('🗑', 'clr()')}</div>
   <div class="kgrid">
   ${b('7', I('7'))}${b('8', I('8'))}${b('9', I('9'))}${b('(', I('('), 'op')}${b(')', I(')'), 'op')}${b('⌫', 'bs()', 'dl')}
-  ${b('4', I('4'))}${b('5', I('5'))}${b('6', I('6'))}${b('·', I('·'), 'op')}${b('÷', I('/'), 'op')}${b('◀', 'mv(-1)', 'op')}
+  ${b('4', I('4'))}${b('5', I('5'))}${b('6', I('6'))}${b('·', I('·'), 'op')}${b(F('▢', '▢'), 'frac()', 'op fk')}${b('◀', 'mv(-1)', 'op')}
   ${b('1', I('1'))}${b('2', I('2'))}${b('3', I('3'))}${b('+', I('+'), 'op')}${b('−', I('−'), 'op')}${b('▶', 'mv(1)', 'op')}
   ${b('0', I('0'))}${b('x', I('x'))}${b('□²', I('^2'), 'op')}${b('□ⁿ', I('^('), 'op')}${b('√', I('√('))}${b('eˣ', I('e^('))}
   </div></div>`;
@@ -223,6 +234,7 @@ function vKb(q) {
 function submit() {
   if (!SES || SES.ans !== null) return;
   if (!INP.s.trim()) { $('#prev').innerHTML = '<span class="perr">Сначала набери ответ 🙂</span>'; return; }
+  if (/\(\)/.test(INP.s)) { $('#prev').innerHTML = '<span class="perr">Есть пустая клетка ▢ — заполни её</span>'; return; }
   const r = D.check(SES.cur, INP.s);
   if (r.err) { $('#prev').innerHTML = '<span class="perr">⚠️ ' + r.err + ' — поправь запись</span>'; hap('warning'); return; }
   answer(r.ok, r.hint, INP.s);
