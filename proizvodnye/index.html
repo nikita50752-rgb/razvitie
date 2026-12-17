@@ -13,6 +13,7 @@ window.TG_READY = new Promise(function(res){
   document.head.appendChild(s); setTimeout(function(){ res(window.Telegram && window.Telegram.WebApp || null); }, 3500);
 });
 </script>
+<script src="math.js"></script>
 <script src="gen.js"></script>
 <style>
 :root{--bg:#0b1020;--card:#141a2e;--card2:#1b2340;--line:#262f52;--tx:#eef1ff;--hint:#8b93b8;--acc:#7c5cff;--acc2:#4cc9f0;--ok:#22c55e;--bad:#ef4444;--warn:#f59e0b;--grad:linear-gradient(135deg,#7c5cff,#4cc9f0)}
@@ -83,6 +84,27 @@ sup{font-size:.62em}
 .step{display:flex;gap:12px;align-items:center;padding:12px 14px;margin-bottom:8px;border-radius:16px;background:var(--card);border:1px solid var(--line);cursor:pointer}
 .step .n{width:36px;height:36px;border-radius:50%;background:var(--card2);display:flex;align-items:center;justify-content:center;font-weight:700;flex:none;font-size:14px}
 .step.ok .n{background:var(--ok);color:#fff}.step.cur{border:2px solid var(--acc2)}.step.cur .n{background:var(--grad);color:#fff}
+/* ввод ответа */
+.inp{background:var(--card);border:2px solid var(--acc2);border-radius:16px;padding:10px 12px;margin-bottom:8px}
+.raw{font:18px/1.45 ui-monospace,Consolas,monospace;min-height:28px;word-break:break-all}
+.raw .ph{color:var(--hint);font:15px -apple-system,"Segoe UI",Roboto,sans-serif}
+.car{display:inline-block;width:2px;height:1.15em;background:var(--acc2);vertical-align:-3px;margin:0 1px;animation:bl 1s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+.prev{font-size:22px;min-height:44px;overflow-x:auto;padding:8px 0 2px;border-top:1px dashed var(--line);margin-top:8px;white-space:nowrap}
+.perr{color:var(--warn);font:14px -apple-system,"Segoe UI",Roboto,sans-serif}
+.kb{background:var(--card);border-radius:18px;padding:8px;border:1px solid var(--line)}
+.fnrow{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:2px;scrollbar-width:none}
+.fnrow::-webkit-scrollbar{display:none}
+.fnrow button{flex:none;padding:10px 12px;border-radius:12px;background:var(--card2);font-size:16px}
+.fnrow button.let{background:#33275f;color:#d6c9ff;font-weight:700}
+.kgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.kgrid button{background:var(--card2);border-radius:12px;padding:12px 0;font-size:20px;font-family:"Cambria Math",Cambria,"Times New Roman",serif}
+.kgrid button.op{background:#202b52}.kgrid button.dl{background:#4a2333}
+.kgrid button:active,.fnrow button:active{filter:brightness(1.6)}
+.acts{display:grid;grid-template-columns:1fr 1.6fr;gap:8px;margin-top:8px}.acts .btn{margin:0}
+.exp .ln{overflow-x:auto;white-space:nowrap;padding:4px 0;font-size:17px}
+.yours{overflow-x:auto;white-space:nowrap;margin:6px 0;font-size:19px}
+.yours::-webkit-scrollbar,.exp .ln::-webkit-scrollbar,.prev::-webkit-scrollbar,.y::-webkit-scrollbar{height:4px}.yours::-webkit-scrollbar-thumb,.exp .ln::-webkit-scrollbar-thumb,.prev::-webkit-scrollbar-thumb,.y::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px}
 .step.lock{opacity:.4;cursor:default}.step .tt{font-size:17px;overflow-x:auto}.step.rev{background:var(--card2)}
 </style>
 </head>
@@ -130,7 +152,7 @@ function vHome() {
   return `
   <div class="card hero">
     <h1>Производные 🚀</h1>
-    <div class="hint">Учим таблицу и решаем — по 10 заданий за раз</div>
+    <div class="hint">Учим таблицу и решаем — ответ вводишь сам</div>
     <div class="stats"><div><b>🔥 ${streak()}</b>дней подряд</div><div><b>${td}/${g}</b>сегодня</div><div><b>${ST.xp}</b>очков</div></div>
     <div class="bar"><i style="width:${Math.min(100, 100 * td / g)}%"></i></div>
   </div>
@@ -162,14 +184,53 @@ function pickKeys(mode) {
 function start(mode, step) {
   const keys = step ? stepKeys(step) : pickKeys(mode);
   if (!keys.length) return;
-  SES = {mode, step, keys, i: 0, ok: 0, firstOk: 0, cur: D.make(keys[0]), ans: null, total: keys.length, retry: 0};
+  SES = {mode, step, keys, i: 0, ok: 0, firstOk: 0, cur: D.make(keys[0]), ans: null, total: keys.length, retry: 0}; INP = {s: '', c: 0};
   TAB = 'train'; render(); scrollTo(0, 0);
 }
 function lvOf(key) { const L = D.LEVELS.find(L => L.keys.includes(key)); return L ? L.id : 0; }
-function answer(i) {
+// ---------- ввод ответа ----------
+let INP = {s: '', c: 0};
+const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+function ins(t) { INP.s = INP.s.slice(0, INP.c) + t + INP.s.slice(INP.c); INP.c += t.length; updInp(); }
+function bs() {
+  if (!INP.c) return;
+  const mm = INP.s.slice(0, INP.c).match(/(arcsin|arccos|arcctg|arctg|sin|cos|ctg|tg|ln|√|e\^)\($|log_$|[\s\S]$/);
+  const L = mm[0].length; INP.s = INP.s.slice(0, INP.c - L) + INP.s.slice(INP.c); INP.c -= L; updInp();
+}
+function mv(d) { INP.c = Math.max(0, Math.min(INP.s.length, INP.c + d)); updInp(); }
+function clr() { INP = {s: '', c: 0}; updInp(); }
+function updInp() {
+  const r = $('#raw'), p = $('#prev'); if (!r) return;
+  r.innerHTML = INP.s ? esc(INP.s.slice(0, INP.c)) + '<i class="car"></i>' + esc(INP.s.slice(INP.c)) : '<i class="car"></i><span class="ph">набери ответ кнопками ниже</span>';
+  let h = '';
+  if (INP.s.trim()) {
+    try { h = m((SES.cur.rev ? 'y = ' : 'y′ = ') + MX.H(MX.parse(INP.s))); }
+    catch (e) { h = e.msg === 'не дописано' || /нужно, от чего/.test(e.msg || '') ? '<span class="hint">…</span>' : '<span class="perr">' + (e.msg || '…') + '</span>'; }
+  }
+  p.innerHTML = h || '<span class="hint" style="font-size:14px">тут ответ будет виден красиво — как в тетради</span>';
+}
+function vKb(q) {
+  const b = (lab, act, cls = '') => `<button class="${cls}" onclick="${act}">${lab}</button>`, I = t => `ins('${t}')`;
+  const fns = [['sin', 'sin('], ['cos', 'cos('], ['tg', 'tg('], ['ctg', 'ctg('], ['ln', 'ln('], ['arcsin', 'arcsin('], ['arccos', 'arccos('], ['arctg', 'arctg('], ['arcctg', 'arcctg('], ['log<sub>a</sub>', 'log_'], ['π', 'π']];
+  return `<div class="kb"><div class="fnrow">${q.letters.map(l => b(l, I(l), 'let')).join('')}${fns.map(([l, t]) => b(l, I(t))).join('')}${b('🗑', 'clr()')}</div>
+  <div class="kgrid">
+  ${b('7', I('7'))}${b('8', I('8'))}${b('9', I('9'))}${b('(', I('('), 'op')}${b(')', I(')'), 'op')}${b('⌫', 'bs()', 'dl')}
+  ${b('4', I('4'))}${b('5', I('5'))}${b('6', I('6'))}${b('·', I('·'), 'op')}${b('÷', I('/'), 'op')}${b('◀', 'mv(-1)', 'op')}
+  ${b('1', I('1'))}${b('2', I('2'))}${b('3', I('3'))}${b('+', I('+'), 'op')}${b('−', I('−'), 'op')}${b('▶', 'mv(1)', 'op')}
+  ${b('0', I('0'))}${b('x', I('x'))}${b('□²', I('^2'), 'op')}${b('□ⁿ', I('^('), 'op')}${b('√', I('√('))}${b('eˣ', I('e^('))}
+  </div></div>`;
+}
+function submit() {
   if (!SES || SES.ans !== null) return;
-  const q = SES.cur, pickd = q.opts[i], right = pickd === q.ok;
-  SES.ans = i;
+  if (!INP.s.trim()) { $('#prev').innerHTML = '<span class="perr">Сначала набери ответ 🙂</span>'; return; }
+  const r = D.check(SES.cur, INP.s);
+  if (r.err) { $('#prev').innerHTML = '<span class="perr">⚠️ ' + r.err + ' — поправь запись</span>'; hap('warning'); return; }
+  answer(r.ok, r.hint, INP.s);
+}
+function answer(right, hint, txt) {
+  if (!SES || SES.ans !== null) return;
+  const q = SES.cur;
+  SES.ans = {right, hint, txt};
   const id = lvOf(q.key); ST.lv[id] = ST.lv[id] || {ok: 0, all: 0, best: 0};
   if (!q.again) { ST.lv[id].all++; if (right) { ST.lv[id].ok++; SES.firstOk++; } }
   if (right) {
@@ -182,14 +243,23 @@ function answer(i) {
     SES.keys.splice(Math.min(SES.keys.length, SES.i + 4), 0, '~' + q.key);
     hap('error');
   }
-  save(); render();
+  save(); render(); scrollTo(0, 0);
 }
+document.addEventListener('keydown', e => {
+  if (TAB !== 'train' || !SES || SES.done !== undefined || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (SES.ans !== null) { if (e.key === 'Enter') next(); return; }
+  if (e.key === 'Backspace') { bs(); e.preventDefault(); return; }
+  if (e.key === 'ArrowLeft') { mv(-1); return; }
+  if (e.key === 'ArrowRight') { mv(1); return; }
+  if (e.key === 'Enter') { submit(); return; }
+  if (e.key.length === 1) { ins({'*': '·', '-': '−'}[e.key] || e.key); e.preventDefault(); }
+});
 function next() {
   SES.i++;
   if (SES.i >= SES.keys.length) { finish(); return; }
   let k = SES.keys[SES.i], again = false;
   if (k[0] === '~') { k = k.slice(1); again = true; }
-  SES.cur = D.make(k); SES.cur.again = again; SES.ans = null;
+  SES.cur = D.make(k); SES.cur.again = again; SES.ans = null; INP = {s: '', c: 0};
   render(); scrollTo(0, 0);
 }
 function finish() {
@@ -215,21 +285,26 @@ function vTrain() {
     ${nx && p >= 80 ? `<button class="btn sec" onclick="start(${nx.id})">➡ Следующий уровень: ${nx.ico} ${nx.name}</button>` : ''}
     <button class="btn sec" onclick="TAB='home';SES=null;render()">🏠 На главную</button>`;
   }
-  const q = SES.cur, a = SES.ans, right = a !== null && q.opts[a] === q.ok;
+  const q = SES.cur, a = SES.ans;
+  const head = a === null ? '' : a.right ? '✅ Верно!' : a.hint === 'sign' ? '❌ Почти! Ошибка в знаке — потерян или лишний минус.' : a.hint === 'factor' ? '❌ Почти! Не то число-множитель.' : a.txt ? '❌ Не так.' : '📖 Смотри, как решается:';
+  let yours = '';
+  if (a && a.txt) { try { yours = MX.H(MX.parse(a.txt)); } catch (e) { yours = esc(a.txt); } }
   return `
   <div class="qtop"><button class="x" onclick="${SES.step ? 'openPath(' + SES.step.lv + ')' : "TAB='home';SES=null;render()"}">✕</button>
     <div class="bar"><i style="width:${100 * SES.i / SES.keys.length}%"></i></div>
     <div class="hint">${SES.i + 1}/${SES.keys.length}</div></div>
   <div class="card task">
-    <div class="hint">${q.again ? '🔁 Ещё раз · ' : ''}${q.ask || 'Найди производную'}</div>
+    <div class="hint">${q.again ? '🔁 Ещё раз · ' : ''}${q.ask || 'Найди производную'}${q.rev ? ' — впиши функцию' : ''}</div>
     <div class="y m">${q.pre || 'y = '}${q.q}</div>
   </div>
-  <div class="opts">${q.opts.map((o, i) => {
-    let c = ''; if (a !== null) c = o === q.ok ? 'ok' : i === a ? 'bad' : 'dim';
-    return `<button class="opt m ${c}" onclick="answer(${i})">${o}</button>`;
-  }).join('')}</div>
-  ${a !== null ? `<div class="exp ${right ? 'ok' : 'bad'}"><b>${right ? '✅ Верно!' : '❌ Не так. Правильно: ' + m(q.ok)}</b><br>${q.ex}</div>
-  <button class="btn" onclick="next()">Дальше →</button>` : ''}`;
+  ${a === null ? `<div class="inp"><div class="raw" id="raw"></div><div class="prev" id="prev"></div></div>
+  ${vKb(q)}
+  <div class="acts"><button class="btn sec" onclick="answer(false,'','')">🤷 Не знаю</button><button class="btn" onclick="submit()">Проверить ✓</button></div>`
+  : `<div class="exp ${a.right ? 'ok' : 'bad'}"><b>${head}</b>
+    ${a.txt ? `<div class="yours">Твой ответ: ${m((q.rev ? 'y = ' : 'y′ = ') + yours)}</div>` : ''}
+    <div class="yours">${a.right ? 'Можно записать и так' : 'Правильно'}: ${m((q.rev ? 'y = ' : 'y′ = ') + q.ok)}</div>
+    <div>${q.ex}</div></div>
+  <button class="btn" onclick="next()">Дальше →</button>`}`;
 }
 
 // ---------------- ДОРОЖКИ ----------------
@@ -396,6 +471,7 @@ function render() {
   const v = {home: vHome, train: vTrain, learn: vLessons, sheet: vSheet, stats: vStats, path: vPath, step: vStep}[TAB];
   $('#app').innerHTML = v();
   $('#nav').style.display = TAB === 'train' ? 'none' : '';
+  if (TAB === 'train' && SES && SES.ans === null && SES.done === undefined) updInp();
   $('#nav').innerHTML = TABS.map(([k, i, n]) => `<button class="${TAB === k ? 'on' : ''}" onclick="TAB='${k}';OPEN=null;render();scrollTo(0,0)"><b>${i}</b>${n}</button>`).join('');
 }
 render();

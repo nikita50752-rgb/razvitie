@@ -188,12 +188,65 @@
   PRODS.forEach((p, i) => { GEN['pr' + i] = () => ({ q: p.q, ok: p.ok, wrong: p.w, ex: `Произведение: (u·v)′ = u′·v + u·v′<br>u = ${p.u}, u′ = ${p.du}<br>v = ${p.v}, v′ = ${p.dv}<br>${p.du}·${p.v} + ${p.u}·${p.dv} → <b>${p.ok}</b>` }); });
   QUOTS.forEach((p, i) => { GEN['qu' + i] = () => ({ q: p.q, ok: p.ok, wrong: p.w, ex: `Дробь: (u/v)′ = (u′·v − u·v′) / v²<br>u = ${p.u}, u′ = ${p.du}<br>v = ${p.v}, v′ = ${p.dv}<br>(${p.du}·(${p.v}) − ${p.u}·${p.dv}) / (${p.v})² → <b>${p.ok}</b>` }); });
 
+  // ---------- Уровень 6: как в контрольной ----------
+  const MX = root.MX;
+  const KR = [ // варианты с фото (4 полоски по 3 функции)
+    'arcsin^2(x - sqrt(2x - 1/x))', 'ln(x - 1)/(1 - x)', 'cos x*arctg(1 + 1/x)',
+    'arctg(x + ln(2x - sqrt(x + x^2)))', 'cos^2(2 + 3x)/(1 - 2x + x^2)', 'e^(-x^2)*sin(x^3)',
+    '2^(1/x)*ln(x + sqrt(x)*ln x)', 'arctg^2(x^3 - e^(-x))', 'x*sin(3 - 2x)/(1 - x + x^2)',
+    'arctg(1/x^2 - sqrt(x - sqrt(2x + x^2)))', 'ln^2(3 - 2x)/(1 - x + x^2)', 'e^(1 - x^2)*sin(x^3)',
+  ];
+  const lin6 = () => pick([`x - ${R(1, 4)}`, `${R(3, 7)} - ${R(2, 3)}x`, `${R(2, 5)}x + ${R(1, 6)}`, `${R(2, 5)} + ${R(2, 4)}x`]);
+  const den = () => pick(['1 - x + x^2', `1 - ${R(2, 3)}x + x^2`, `x^2 + ${R(1, 5)}`, `${R(2, 4)} - x`, '1 - x', `x^2 - ${R(2, 3)}x + ${R(3, 6)}`]);
+  const trig = () => pick(['sin', 'cos']);
+  const GX = {
+    g1: () => pick([ // квадрат снаружи
+      () => `arcsin^2(${pick(['x - sqrt(2x - 1/x)', `sqrt(x)/${R(2, 4)}`, `(x^2 - 1)/(x^2 + ${R(1, 4)})`, `x/${R(2, 5)}`])})`,
+      () => `arctg^2(${pick([`x^3 - e^(-x)`, `x^${R(2, 4)} - e^(-${R(2, 3)}x)`, `${R(2, 4)}x + ln x`, 'sqrt(x) - 1/x^2', `x - sqrt(${R(2, 4)}x + x^2)`])})`,
+      () => `ln^2(${pick([`${R(3, 7)} - 2x`, `x^2 + ${R(1, 5)}`, `${R(2, 4)}x + sqrt(x)`, `${R(2, 5)}x - 1`])})`,
+      () => `${pick(['cos', 'sin', 'tg'])}^2(${R(1, 4)} + ${R(2, 5)}x)`,
+      () => `sqrt(${pick(['arctg', 'ln'])}(${R(2, 5)}x + ${R(1, 3)}))`,
+    ])(),
+    g2: () => pick([ // дробь
+      () => `ln(${lin6()})/(${den()})`,
+      () => `ln^2(${R(3, 6)} - 2x)/(${den()})`,
+      () => `cos^2(${R(1, 4)} + ${R(2, 4)}x)/(${den()})`,
+      () => `x*${trig()}(${R(2, 5)} - ${R(2, 3)}x)/(${den()})`,
+      () => `e^(${R(2, 3)}x)/(${den()})`,
+      () => `arctg(${R(2, 4)}x)/(${pick(['x^2 + 1', 'sqrt(x)', '1 - x'])})`,
+    ])(),
+    g3: () => pick([ // произведение
+      () => `${trig()} x*arctg(${R(1, 3)} + ${R(1, 3)}/x)`,
+      () => `e^(${pick(['-x^2', `${R(1, 3)} - x^2`, `-${R(2, 3)}x`])})*${trig()}(x^${R(2, 3)})`,
+      () => `${R(2, 5)}^(1/x)*ln(x + sqrt(x)*ln x)`,
+      () => `${R(2, 3)}^(${R(1, 3)}/x)*ln(x^2 + ${R(1, 4)})`,
+      () => `x^${R(2, 3)}*arcsin(x/${R(2, 4)})`,
+      () => `sqrt(x)*arctg(${R(2, 4)}x)`,
+      () => `${trig()} ${R(2, 4)}x*ln(x^2 + ${R(1, 3)})`,
+    ])(),
+    g4: () => pick([ // много слоёв
+      () => `arctg(x + ln(${R(2, 3)}x - sqrt(x + x^2)))`,
+      () => `ln(x + sqrt(x^2 + ${R(1, 5)}))`,
+      () => `sqrt(x + sqrt(x + ${R(1, 4)}))`,
+      () => `tg(ln(x^2 + ${R(1, 4)}))`,
+      () => `arctg(sqrt(${R(2, 4)}x + 1) - ln x)`,
+      () => `ln(arctg(${R(2, 4)}x))`,
+      () => `e^(sin(${R(2, 3)}x))*cos(x^2)`,
+      () => `arcsin(1/x - x/${R(3, 5)})`,
+    ])(),
+  };
+  const mk6 = txt => { const f = MX.parse(txt); return { q: MX.H(f), fx: txt, ok: MX.H(MX.deriv(f)), ex: 'Решение по кусочкам (сначала середины, потом целиком):' + MX.steps(f) }; };
+  KR.forEach((t, i) => { GEN['k' + i] = () => Object.assign({ ask: '📝 Из контрольной — найди производную' }, mk6(t)); });
+  Object.keys(GX).forEach(k => { GEN[k] = () => mk6(GX[k]()); });
+  const K6 = KR.map((_, i) => 'k' + i);
+
   const LEVELS = [
     { id: 1, ico: '📋', name: 'Таблица', sub: '17 формул: сначала формула, потом примеры', keys: TABLE.flatMap((_, i) => ['t' + i, 'r' + i, 'e' + i]) },
     { id: 2, ico: '🔢', name: 'Числа, степени, корни', sub: '5x³, 3/x², 4√x', keys: ['pow', 'pow', 'inv', 'sqrt', 'sqrt', 'root'] },
     { id: 3, ico: '➕', name: 'Суммы', sub: 'x³ + sin x − 5', keys: ['sum2', 'sumc', 'sum3'] },
     { id: 4, ico: '🧅', name: 'Луковица', sub: 'sin 3x, (2x+1)⁵, √(5x+2)', keys: ['sinkx', 'coskx', 'expkx', 'lnkx', 'powkx', 'sqkx', 'sin2', 'cos2', 'tgkx', 'expx2', 'sinx2'] },
     { id: 5, ico: '✖️', name: 'Произведение и дробь', sub: 'x·sin x, eˣ/x', keys: PRODS.map((_, i) => 'pr' + i).concat(QUOTS.map((_, i) => 'qu' + i)) },
+    { id: 6, ico: '🧩', name: 'Как в контрольной', sub: 'arcsin²(…), ln(x−1)/(1−x), eˣ·sin x³', keys: K6.concat(['g1', 'g2', 'g3', 'g4']) },
   ];
 
   // ---------- Дорожки: учим по одной формуле ----------
@@ -240,17 +293,25 @@
       C('Дробь', `(u/v)′ = ${F('u′v − uv′', 'v<sup>2</sup>')}`, 'Начинаем с u′ (верх), посередине минус, внизу квадрат знаменателя.', QUOTS.map((_, i) => 'qu' + i)),
       { t: '🔁 Повтор уровня', review: true, card: '<div class="cardex">Произведения и дроби вперемешку.</div>', keys: PRODS.map((_, i) => 'pr' + i).concat(QUOTS.map((_, i) => 'qu' + i)) },
     ],
+    6: [
+      C('Квадрат снаружи: arcsin², ln²', '(f<sup>2</sup>(u))′ = 2f(u)·f′(u)·u′', `Три слоя: квадрат → функция → середина. Каждый слой даёт множитель.<br>Пример: <span class="m">(ln<sup>2</sup>(3 − 2x))′ = 2 ln(3 − 2x)·${F(1, '3 − 2x')}·(−2)</span>`, ['g1']),
+      C('Дробь с ln, cos² и многочленом', `(u/v)′ = ${F('u′v − uv′', 'v<sup>2</sup>')}`, 'Сначала отдельно u′ и v′ (там своя луковица), потом подставляем в формулу дроби.', ['g2']),
+      C('Произведение с луковицей', '(u·v)′ = u′v + uv′', `Пример: <span class="m">(e<sup>−x<sup>2</sup></sup>·sin x<sup>3</sup>)′ = −2x e<sup>−x<sup>2</sup></sup>·sin x<sup>3</sup> + e<sup>−x<sup>2</sup></sup>·3x<sup>2</sup>cos x<sup>3</sup></span>`, ['g3']),
+      C('Много слоёв', '(f(g(h)))′ = f′·g′·h′', 'arctg(x + ln(2x − √…)) — снимаем по одному слою снаружи внутрь и всё перемножаем.', ['g4']),
+      { t: '📝 Варианты из контрольной', review: true, card: '<div class="cardex">12 функций с твоих фото — вперемешку.</div>', keys: K6 },
+    ],
   };
 
-  // Собрать вопрос: 4 разных варианта, правильный среди них
+  // Собрать вопрос: ответ вводится сам, проверяется по значениям (любая верная запись засчитывается)
   function make(key) {
     const g = GEN[key]();
-    const seen = new Set([g.ok]); const opts = [];
-    for (const w of g.wrong) { if (!seen.has(w)) { seen.add(w); opts.push(w); } if (opts.length === 3) break; }
-    opts.push(g.ok);
-    opts.sort(() => Math.random() - .5);
-    return { key, q: g.q, ok: g.ok, opts, ex: g.ex, ask: g.ask, pre: g.pre };
+    const rev = !!g.pre;
+    const qt = g.fx || MX.h2t(g.q), ot = MX.h2t(g.ok);
+    const chk = rev ? { mode: 'rev', d: MX.parse(qt) } : { mode: 'fwd', f: MX.parse(qt) };
+    const letters = ['a', 'n', 'C'].filter(l => new RegExp(l === 'C' ? '[Cc](?![a-z])' : `(^|[^a-z])${l}(?![a-z])`).test(qt + ' ' + ot));
+    return { key, q: g.q, ok: g.ok, ex: g.ex, ask: g.ask || (rev ? '' : ''), pre: g.pre, rev, chk, letters };
   }
+  const check = (q, text) => MX.check(q.chk, text);
 
-  root.DERIV = { GEN, LEVELS, TABLE, PATHS, make, F, S };
+  root.DERIV = { GEN, LEVELS, TABLE, PATHS, make, check, F, S, KR, GX };
 })(typeof window !== 'undefined' ? window : globalThis);
