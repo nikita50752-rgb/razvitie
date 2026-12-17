@@ -102,7 +102,11 @@ sup{font-size:.62em}
 .kgrid button.fk{font-size:15px;line-height:1}.kgrid button.fk .fr{font-size:1em}
 .kgrid button.op{background:#202b52}.kgrid button.dl{background:#4a2333}
 .kgrid button:active,.fnrow button:active{filter:brightness(1.6)}
-.acts{display:grid;grid-template-columns:1fr 1.6fr;gap:8px;margin-top:8px}.acts .btn{margin:0}
+.acts{display:grid;grid-template-columns:1fr 1fr 1.6fr;gap:8px;margin-top:8px}.acts .btn{margin:0;padding:14px 6px;font-size:15px}
+.gh{color:var(--hint);opacity:.6}
+.raw span[data-i]{cursor:text}
+.hintbox{background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.45);border-radius:14px;padding:10px 12px;margin-bottom:8px;font-size:16px;line-height:1.8}
+.hintbox .ln{overflow-x:auto;white-space:nowrap;font-size:17px}
 .exp .ln{overflow-x:auto;white-space:nowrap;padding:4px 0;font-size:17px}
 .yours{overflow-x:auto;white-space:nowrap;margin:6px 0;font-size:19px}
 .yours::-webkit-scrollbar,.exp .ln::-webkit-scrollbar,.prev::-webkit-scrollbar,.y::-webkit-scrollbar{height:4px}.yours::-webkit-scrollbar-thumb,.exp .ln::-webkit-scrollbar-thumb,.prev::-webkit-scrollbar-thumb,.y::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px}
@@ -185,16 +189,17 @@ function pickKeys(mode) {
 function start(mode, step) {
   const keys = step ? stepKeys(step) : pickKeys(mode);
   if (!keys.length) return;
-  SES = {mode, step, keys, i: 0, ok: 0, firstOk: 0, cur: D.make(keys[0]), ans: null, total: keys.length, retry: 0}; INP = {s: '', c: 0};
+  SES = {mode, step, keys, i: 0, ok: 0, firstOk: 0, cur: D.make(keys[0]), ans: null, total: keys.length, retry: 0, hn: 0}; INP = {s: '', c: 0};
   TAB = 'train'; render(); scrollTo(0, 0);
 }
 function lvOf(key) { const L = D.LEVELS.find(L => L.keys.includes(key)); return L ? L.id : 0; }
 // ---------- ввод ответа ----------
 let INP = {s: '', c: 0};
 const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-function ins(t) { INP.s = INP.s.slice(0, INP.c) + t + INP.s.slice(INP.c); INP.c += t.length; updInp(); }
+const tick = () => { try { TG && TG.HapticFeedback.selectionChanged(); } catch (e) {} };
+function ins(t) { tick(); INP.s = INP.s.slice(0, INP.c) + t + INP.s.slice(INP.c); INP.c += t.length; updInp(); }
 function bs() {
-  if (!INP.c) return;
+  if (!INP.c) return; tick();
   const mm = INP.s.slice(0, INP.c).match(/(arcsin|arccos|arcctg|arctg|sin|cos|ctg|tg|ln|√|e\^)\($|log_$|[\s\S]$/);
   const L = mm[0].length; INP.s = INP.s.slice(0, INP.c - L) + INP.s.slice(INP.c); INP.c -= L; updInp();
 }
@@ -208,11 +213,25 @@ function frac() { // 1-е нажатие: ▢/▢; дальше — перепр
   }
   ins('()/()'); INP.c -= 4; updInp();
 }
-function mv(d) { INP.c = Math.max(0, Math.min(INP.s.length, INP.c + d)); updInp(); }
+function mv(d) { tick(); INP.c = Math.max(0, Math.min(INP.s.length, INP.c + d)); updInp(); }
 function clr() { INP = {s: '', c: 0}; updInp(); }
+function tapRaw(e) {
+  const t = e.target.closest('[data-i]');
+  if (t) { const r = t.getBoundingClientRect(); INP.c = +t.dataset.i + (e.clientX > r.left + r.width / 2 ? 1 : 0); }
+  else INP.c = INP.s.length;
+  updInp();
+}
+function rawHTML() {
+  let o = '', dep = 0;
+  for (let i = 0; i <= INP.s.length; i++) {
+    if (i === INP.c) o += '<i class="car"></i>';
+    if (i < INP.s.length) { const ch = INP.s[i]; if (ch === '(') dep++; else if (ch === ')' && dep) dep--; o += `<span data-i="${i}">${esc(ch)}</span>`; }
+  }
+  return o + (dep ? `<span class="gh">${')'.repeat(dep)}</span>` : '');
+}
 function updInp() {
   const r = $('#raw'), p = $('#prev'); if (!r) return;
-  r.innerHTML = INP.s ? esc(INP.s.slice(0, INP.c)) + '<i class="car"></i>' + esc(INP.s.slice(INP.c)) : '<i class="car"></i><span class="ph">набери ответ кнопками ниже</span>';
+  r.innerHTML = INP.s ? rawHTML() : '<i class="car"></i><span class="ph">набери ответ кнопками ниже</span>';
   let h = '';
   if (INP.s.trim()) {
     try { h = m((SES.cur.rev ? 'y = ' : 'y′ = ') + MX.H(MX.parse(INP.s.replace(/\(\)/g, '(□)')))); }
@@ -231,6 +250,17 @@ function vKb(q) {
   ${b('0', I('0'))}${b('x', I('x'))}${b('□²', I('^2'), 'op')}${b('□ⁿ', I('^('), 'op')}${b('√', I('√('))}${b('eˣ', I('e^('))}
   </div></div>`;
 }
+function hintParts(q) {
+  const ln = q.ex.split('<div class="ln m">');
+  if (ln.length > 2) return ln.slice(1, -1).map(x => '<div class="ln m">' + x);
+  const br = q.ex.split('<br>');
+  return br.length > 1 ? br.slice(0, -1) : [];
+}
+function useHint() {
+  const hp = hintParts(SES.cur);
+  if (SES.hn >= hp.length) return;
+  SES.hn++; render();
+}
 function submit() {
   if (!SES || SES.ans !== null) return;
   if (!INP.s.trim()) { $('#prev').innerHTML = '<span class="perr">Сначала набери ответ 🙂</span>'; return; }
@@ -244,9 +274,10 @@ function answer(right, hint, txt) {
   const q = SES.cur;
   SES.ans = {right, hint, txt};
   const id = lvOf(q.key); ST.lv[id] = ST.lv[id] || {ok: 0, all: 0, best: 0};
-  if (!q.again) { ST.lv[id].all++; if (right) { ST.lv[id].ok++; SES.firstOk++; } }
+  const fresh = !q.again && !SES.hn; // с подсказкой — не «с первого раза»
+  if (!q.again) { ST.lv[id].all++; if (right && fresh) { ST.lv[id].ok++; SES.firstOk++; } }
   if (right) {
-    SES.ok++; ST.xp += q.again ? 1 : 2; ST.days[today()] = (ST.days[today()] || 0) + 1;
+    SES.ok++; ST.xp += fresh ? 2 : 1; ST.days[today()] = (ST.days[today()] || 0) + 1;
     if (ST.wrong[q.key]) ST.wrong[q.key]--;
     hap('success');
   } else {
@@ -271,7 +302,7 @@ function next() {
   if (SES.i >= SES.keys.length) { finish(); return; }
   let k = SES.keys[SES.i], again = false;
   if (k[0] === '~') { k = k.slice(1); again = true; }
-  SES.cur = D.make(k); SES.cur.again = again; SES.ans = null; INP = {s: '', c: 0};
+  SES.cur = D.make(k); SES.cur.again = again; SES.ans = null; SES.hn = 0; INP = {s: '', c: 0};
   render(); scrollTo(0, 0);
 }
 function finish() {
@@ -309,9 +340,10 @@ function vTrain() {
     <div class="hint">${q.again ? '🔁 Ещё раз · ' : ''}${q.ask || 'Найди производную'}${q.rev ? ' — впиши функцию' : ''}</div>
     <div class="y m">${q.pre || 'y = '}${q.q}</div>
   </div>
-  ${a === null ? `<div class="inp"><div class="raw" id="raw"></div><div class="prev" id="prev"></div></div>
+  ${a === null && SES.hn ? `<div class="hintbox">💡 <b>Подсказка ${SES.hn}/${hintParts(q).length}</b>${hintParts(q).slice(0, SES.hn).map(x => x.startsWith('<div') ? x : '<div>' + x + '</div>').join('')}</div>` : ''}
+  ${a === null ? `<div class="inp"><div class="raw" id="raw" onclick="tapRaw(event)"></div><div class="prev" id="prev"></div></div>
   ${vKb(q)}
-  <div class="acts"><button class="btn sec" onclick="answer(false,'','')">🤷 Не знаю</button><button class="btn" onclick="submit()">Проверить ✓</button></div>`
+  <div class="acts"><button class="btn sec" onclick="useHint()" ${SES.hn >= hintParts(q).length ? 'disabled style="opacity:.4"' : ''}>💡 Подсказка</button><button class="btn sec" onclick="answer(false,'','')">🤷 Не знаю</button><button class="btn" onclick="submit()">Проверить ✓</button></div>`
   : `<div class="exp ${a.right ? 'ok' : 'bad'}"><b>${head}</b>
     ${a.txt ? `<div class="yours">Твой ответ: ${m((q.rev ? 'y = ' : 'y′ = ') + yours)}</div>` : ''}
     <div class="yours">${a.right ? 'Можно записать и так' : 'Правильно'}: ${m((q.rev ? 'y = ' : 'y′ = ') + q.ok)}</div>
@@ -451,6 +483,28 @@ const LES = [
     Как произведение, но <b>минус</b> посередине и всё делим на <b>квадрат знаменателя</b>. Начинаем всегда с u′ (верх)!
     <div class="ex1 m">(${F('sin x', 'x')})′ = ${F('cos x·x − sin x·1', X2)}</div>`},
 ];
+LES.push(
+  {t: 'Как набирать ответ', ico: '⌨️', lv: 2, b: `
+    Ответ пишешь сам — кнопками внизу. Засчитывается <b>любая верная запись</b>, не обязательно как в учебнике.
+    <div class="ex1"><b>▢/▢</b> — дробь. Нажал → пишешь числитель → ещё раз → знаменатель → ещё раз → вышел из дроби.<br>
+    <b>□²</b> — квадрат того, что слева. <b>□ⁿ</b> — любая степень: потом цифру и при нужде скобку.<br>
+    <b>√</b>, <b>sin</b>, <b>ln</b>… сами ставят «(». Закрывать в конце не обязательно — серые «)» допишутся сами.<br>
+    <b>Нажми на текст</b>, чтобы поставить курсор в нужное место. ◀ ▶ — сдвиг на 1 знак.</div>
+    Под полем ответ виден «как в тетради» — сверяйся с ним, правильно ли легли скобки.<br>
+    Примеры: <span class="m">${F(1, '2' + S('x'))}</span> → ▢/▢ 1 ▢/▢ 2 √ x ▢/▢<br>
+    <span class="m">3x<sup>2</sup></span> → 3 x □²<br>
+    💡 Застрял — жми «Подсказка»: покажет первый шаг (но с подсказкой не считается «с первого раза»).`},
+  {t: 'Длинные примеры (как в контрольной)', ico: '🧩', lv: 6, b: `
+    Длинную функцию решаем <b>по кусочкам</b>:
+    <div class="ex1">1) Найди «главное действие» — что делается <b>последним</b>: дробь? произведение? функция от чего-то?<br>
+    2) Выпиши кусочки u и v (или середину) отдельно.<br>
+    3) Найди их производные — каждую отдельно, по таблице и луковице.<br>
+    4) Подставь в формулу главного действия.</div>
+    Пример: <span class="m">y = ${F('ln(x − 1)', '1 − x')}</span> — главное действие <b>дробь</b>.
+    <div class="ex1 m">u = ln(x − 1), u′ = ${F(1, 'x − 1')}<br>v = 1 − x, v′ = −1<br>y′ = ${F(F(1, 'x − 1') + '·(1 − x) + ln(x − 1)', '(1 − x)<sup>2</sup>')}</div>
+    Пример: <span class="m">y = arcsin<sup>2</sup>(u)</span> — три слоя: квадрат → arcsin → u.
+    <div class="ex1 m">y′ = 2 arcsin(u) · ${F(1, S('1 − u<sup>2</sup>'))} · u′</div>
+    Упрощать ответ не обязательно — тренажёр примет и длинную запись.`});
 let OPEN = null;
 function vLessons() {
   if (OPEN !== null) {
