@@ -146,11 +146,13 @@
   };
 
   // ---------- Уровень 4: «луковица» ----------
-  const lin = (k, b) => `${k}x + ${b}`;
+  const lin = (k, b) => `${k === 1 ? '' : k}x + ${b}`;
   GEN.sinkx = () => { const k = R(2, 9); return { q: `sin ${k}x`, ok: `${k} cos ${k}x`, wrong: [`cos ${k}x`, `${M}${k} cos ${k}x`, `${k} cos x`, `${M}cos ${k}x`], ex: `Снаружи sin → cos ${k}x (внутри не трогаем).<br>Внутри ${k}x → (${k}x)′ = ${k}.<br>Перемножаем: <b>${k} cos ${k}x</b>` }; };
   GEN.coskx = () => { const k = R(2, 9); return { q: `cos ${k}x`, ok: `${M}${k} sin ${k}x`, wrong: [`${M}sin ${k}x`, `${k} sin ${k}x`, `${M}${k} cos ${k}x`, `sin ${k}x`], ex: `Снаружи cos → −sin ${k}x («ко-» → минус).<br>Внутри (${k}x)′ = ${k}.<br>Перемножаем: <b>−${k} sin ${k}x</b>` }; };
   GEN.expkx = () => { const k = R(2, 9); return { q: `e<sup>${k}x</sup>`, ok: `${k}e<sup>${k}x</sup>`, wrong: [`e<sup>${k}x</sup>`, `${k}x·e<sup>${k}x−1</sup>`, `${k}e<sup>x</sup>`, `e<sup>${k}</sup>`], ex: `Снаружи eˣ не меняется: e<sup>${k}x</sup>.<br>Внутри (${k}x)′ = ${k}.<br>Перемножаем: <b>${k}e<sup>${k}x</sup></b>` }; };
-  GEN.lnkx = () => { const k = R(2, 9), b = R(1, 9); return { q: `ln(${lin(k, b)})`, ok: F(k, lin(k, b)), wrong: [F(1, lin(k, b)), F(k, 'x'), F(1, k + 'x'), neg(F(k, lin(k, b)))], ex: `Снаружи ln → 1/(то, что внутри): ${F(1, lin(k, b))}.<br>Внутри (${lin(k, b)})′ = ${k}.<br>Перемножаем: <b>${F(k, lin(k, b))}</b>` }; };
+  GEN.lnkx = () => { const k = R(2, 9), b = R(1, 9), g = ((a, c) => { while (c) [a, c] = [c, a % c]; return a; })(k, b);
+    const alt = g > 1 ? F(k / g, lin(k / g, b / g)) : null;
+    return { alt, q: `ln(${lin(k, b)})`, ok: F(k, lin(k, b)), wrong: [F(1, lin(k, b)), F(k, 'x'), F(1, k + 'x'), neg(F(k, lin(k, b)))], ex: `Снаружи ln → 1/(то, что внутри): ${F(1, lin(k, b))}.<br>Внутри (${lin(k, b)})′ = ${k}.<br>Перемножаем: <b>${F(k, lin(k, b))}</b>` + (alt ? `<br>Сокращаем на ${g} (снизу выносим ${g} за скобку): <b>${alt}</b>` : '') }; };
   GEN.powkx = () => {
     const k = R(2, 5), b = R(1, 9), n = R(2, 6), in_ = `(${lin(k, b)})`;
     const P = m => m === 1 ? in_ : `${in_}<sup>${m}</sup>`;
@@ -309,7 +311,7 @@
     const qt = g.fx || MX.h2t(g.q), ot = MX.h2t(g.ok);
     const chk = rev ? { mode: 'rev', d: MX.parse(qt) } : { mode: 'fwd', f: MX.parse(qt) };
     const letters = ['a', 'n', 'C'].filter(l => new RegExp(l === 'C' ? '[Cc](?![a-z])' : `(^|[^a-z])${l}(?![a-z])`).test(qt + ' ' + ot));
-    return { key, q: g.q, ok: g.ok, ex: g.ex, ask: g.ask || (rev ? '' : ''), pre: g.pre, rev, chk, letters };
+    return { key, q: g.q, ok: g.ok, alt: g.alt, ex: g.ex, ask: g.ask || (rev ? '' : ''), pre: g.pre, rev, chk, letters };
   }
   const check = (q, text) => MX.check(q.chk, text);
 

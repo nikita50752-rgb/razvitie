@@ -209,8 +209,17 @@ function frac() { // 1-е нажатие: ▢/▢; дальше — перепр
   if (after.startsWith(')')) { // курсор в знаменателе? ищем незакрытую «(» слева
     let dep = 0, i = INP.c - 1;
     for (; i >= 0; i--) { const ch = INP.s[i]; if (ch === ')') dep++; else if (ch === '(') { if (!dep) break; dep--; } }
-    if (i > 0 && INP.s[i - 1] === '/') { INP.c += 1; updInp(); return; }
+    if (i > 0 && INP.s[i - 1] === '/') {
+      // дробь в «обёртке» (()/()) — выходим сразу из обеих скобок
+      let k = i - 2, dp = 0;
+      for (; k >= 0; k--) { const ch = INP.s[k]; if (ch === ')') dp++; else if (ch === '(') { dp--; if (!dp) break; } }
+      const wrap = k > 0 && INP.s[k - 1] === '(' && !(k > 1 && /[a-z√∛∜^]/i.test(INP.s[k - 2])) && INP.s[INP.c + 1] === ')';
+      INP.c += wrap ? 2 : 1; updInp(); return;
+    }
   }
+  // если перед курсором уже что-то стоит (ln x· …) — дробь берём в скобки, чтобы она не «съедала» то, что слева
+  const prev = INP.s.slice(0, INP.c).replace(/\s+$/, '').slice(-1);
+  if (prev && !'(+-−^'.includes(prev)) { ins('(()/())'); INP.c -= 5; updInp(); return; }
   ins('()/()'); INP.c -= 4; updInp();
 }
 function openAt() { // позиция незакрытой «(» слева от курсора (или −1)
@@ -364,7 +373,11 @@ function vTrain() {
   <div class="acts"><button class="btn sec" onclick="useHint()" ${SES.hn >= hintParts(q).length ? 'disabled style="opacity:.4"' : ''}>💡 Подсказка</button><button class="btn sec" onclick="answer(false,'','')">🤷 Не знаю</button><button class="btn" onclick="submit()">Проверить ✓</button></div>`
   : `<div class="exp ${a.right ? 'ok' : 'bad'}"><b>${head}</b>
     ${a.txt ? `<div class="yours">Твой ответ: ${m((q.rev ? 'y = ' : 'y′ = ') + yours)}</div>` : ''}
-    <div class="yours">${a.right ? 'Можно записать и так' : 'Правильно'}: ${m((q.rev ? 'y = ' : 'y′ = ') + q.ok)}</div>
+    ${(() => { const pre = q.rev ? 'y = ' : 'y′ = ', txt = s => String(s).replace(/<[^>]*>/g, '').replace(/\s+/g, '');
+      if (!a.right) return `<div class="yours">Правильно: ${m(pre + q.ok)}</div>`;
+      let o = txt(yours) !== txt(q.ok) ? `<div class="yours">Можно записать и так: ${m(pre + q.ok)}</div>` : '';
+      if (q.alt && txt(yours) !== txt(q.alt)) o += `<div class="yours">Можно сократить: ${m(pre + q.alt)}</div>`;
+      return o; })()}
     <div>${q.ex}</div></div>
   <button class="btn" onclick="next()">Дальше →</button>`}`;
 }
