@@ -51,6 +51,7 @@
       if ('+-*/^()_'.includes(c)) { T.push({ k: c }); i++; continue; }
       if (c === '□') { T.push({ k: 'var', v: '□' }); i++; continue; }
       if (c === '√') { T.push({ k: 'fn', v: 'sqrt' }); i++; continue; }
+      if (c === '∛' || c === '∜') { T.push({ k: 'fn', v: c === '∛' ? 'root3' : 'root4' }); i++; continue; }
       throw err(`непонятный знак «${c}»`);
     }
     return T;
@@ -105,11 +106,11 @@
         p++; let f = t.v, pw = null, base = null;
         if (eat('^')) pw = eat('-') ? neg(atom()) : atom();
         if (f === 'log' && eat('_')) base = atom();
-        if (p >= T.length) throw err(`после ${f === 'sqrt' ? '√' : f} нужно, от чего`);
+        if (p >= T.length) throw err(`после ${f === 'sqrt' ? '√' : f === 'root3' ? '∛' : f === 'root4' ? '∜' : f} нужно, от чего`);
         let a;
         if (eat('(')) { if (pk().k === ')') throw err('пустые скобки'); a = expr(); if (!eat(')') && p < T.length) throw err('не хватает «)»'); }
         else a = chain();
-        let node = f === 'exp' ? pow(N(Math.E, 'e'), a) : f === 'lg' ? fn('log', a, N(10)) : f === 'log' ? (base ? fn('log', a, base) : fn('ln', a)) : fn(f, a);
+        let node = f === 'root3' || f === 'root4' ? pow(a, div(N(1), N(f === 'root3' ? 3 : 4))) : f === 'exp' ? pow(N(Math.E, 'e'), a) : f === 'lg' ? fn('log', a, N(10)) : f === 'log' ? (base ? fn('log', a, base) : fn('ln', a)) : fn(f, a);
         return pw ? pow(node, pw) : node;
       }
       if (t.k === ')') throw err('лишняя «)»');
@@ -372,6 +373,7 @@
       case 'div': return F(H(n.n), H(n.d));
       case 'pow': {
         if (n.e.t === 'div' && one(n.e.n) && n.e.d.t === 'num' && n.e.d.v === 2) return SQ(H(n.b));
+        if (n.e.t === 'div' && one(n.e.n) && n.e.d.t === 'num' && [3, 4, 5].includes(n.e.d.v)) return `<sup class="ri">${n.e.d.v}</sup>` + SQ(H(n.b));
         const e = H(n.e);
         if (n.b.t === 'fn' && n.b.f !== 'sqrt' && !n.b.b && n.e.t === 'num') return `${NAMES[n.b.f]}<sup>${e}</sup>${argH(n.b.a)}`;
         const b = n.b.t === 'var' || (n.b.t === 'num' && (n.b.v >= 0 || n.b.name)) ? H(n.b) : '(' + H(n.b) + ')';

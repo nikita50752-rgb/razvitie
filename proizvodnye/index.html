@@ -200,7 +200,7 @@ const tick = () => { try { TG && TG.HapticFeedback.selectionChanged(); } catch (
 function ins(t) { tick(); INP.s = INP.s.slice(0, INP.c) + t + INP.s.slice(INP.c); INP.c += t.length; updInp(); }
 function bs() {
   if (!INP.c) return; tick();
-  const mm = INP.s.slice(0, INP.c).match(/(arcsin|arccos|arcctg|arctg|sin|cos|ctg|tg|ln|√|e\^)\($|log_$|[\s\S]$/);
+  const mm = INP.s.slice(0, INP.c).match(/(arcsin|arccos|arcctg|arctg|sin|cos|ctg|tg|ln|√|∛|∜|e\^)\($|log_$|[\s\S]$/);
   const L = mm[0].length; INP.s = INP.s.slice(0, INP.c - L) + INP.s.slice(INP.c); INP.c -= L; updInp();
 }
 function frac() { // 1-е нажатие: ▢/▢; дальше — перепрыгнуть в знаменатель / выйти из дроби
@@ -259,7 +259,7 @@ function updInp() {
 }
 function vKb(q) {
   const b = (lab, act, cls = '') => `<button class="${cls}" onclick="${act}">${lab}</button>`, I = t => `ins('${t}')`;
-  const fns = [['sin', 'sin('], ['cos', 'cos('], ['tg', 'tg('], ['ctg', 'ctg('], ['ln', 'ln('], ['arcsin', 'arcsin('], ['arccos', 'arccos('], ['arctg', 'arctg('], ['arcctg', 'arcctg('], ['log<sub>a</sub>', 'log_'], ['π', 'π']];
+  const fns = [['∛', '∛('], ['∜', '∜('], ['sin', 'sin('], ['cos', 'cos('], ['tg', 'tg('], ['ctg', 'ctg('], ['ln', 'ln('], ['arcsin', 'arcsin('], ['arccos', 'arccos('], ['arctg', 'arctg('], ['arcctg', 'arcctg('], ['log<sub>a</sub>', 'log_'], ['π', 'π']];
   return `<div class="kb"><div class="fnrow">${q.letters.map(l => b(l, I(l), 'let')).join('')}${fns.map(([l, t]) => b(l, I(t))).join('')}${b('🗑', 'clr()')}</div>
   <div class="kgrid">
   ${b('7', I('7'))}${b('8', I('8'))}${b('9', I('9'))}${b('(', I('('), 'op')}${b(')', I(')'), 'op')}${b('⌫', 'bs()', 'dl')}
@@ -506,7 +506,8 @@ LES.push(
     Ответ пишешь сам — кнопками внизу. Засчитывается <b>любая верная запись</b>, не обязательно как в учебнике.
     <div class="ex1"><b>▢/▢</b> — дробь. Нажал → пишешь числитель → ещё раз → знаменатель → ещё раз → вышел из дроби.<br>
     <b>□²</b> — квадрат того, что слева. <b>□ⁿ</b> — степень: нажал → пишешь показатель → нажал ещё раз → вышел из степени (то же делает ▶ в конце строки).<br>
-    <b>√</b>, <b>sin</b>, <b>ln</b>… сами ставят «(». Закрывать в конце не обязательно — серые «)» допишутся сами.<br>
+    <b>∛ ∜</b> — корни 3-й и 4-й степени (в верхнем ряду, слева).<br>
+    <b>√</b>, <b>∛</b>, <b>sin</b>, <b>ln</b>… сами ставят «(». Закрывать в конце не обязательно — серые «)» допишутся сами.<br>
     <b>Нажми на текст</b>, чтобы поставить курсор в нужное место. ◀ ▶ — сдвиг на 1 знак.</div>
     Под полем ответ виден «как в тетради» — сверяйся с ним, правильно ли легли скобки.<br>
     Примеры: <span class="m">${F(1, '2' + S('x'))}</span> → ▢/▢ 1 ▢/▢ 2 √ x ▢/▢<br>
