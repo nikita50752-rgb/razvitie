@@ -447,5 +447,5 @@
     return ser(rootN.ch);
   }
 
-  root.MX = { parse, ev, nd, check, deriv, steps, H, S, h2t, hasX };
+  root.MX = { parse, ev, nd, check, deriv, steps, H, S, h2t, hasX, outer };
 })(typeof window !== 'undefined' ? window : globalThis);

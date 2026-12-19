@@ -197,6 +197,7 @@
     'arctg(x + ln(2x - sqrt(x + x^2)))', 'cos^2(2 + 3x)/(1 - 2x + x^2)', 'e^(-x^2)*sin(x^3)',
     '2^(1/x)*ln(x + sqrt(x)*ln x)', 'arctg^2(x^3 - e^(-x))', 'x*sin(3 - 2x)/(1 - x + x^2)',
     'arctg(1/x^2 - sqrt(x - sqrt(2x + x^2)))', 'ln^2(3 - 2x)/(1 - x + x^2)', 'e^(1 - x^2)*sin(x^3)',
+    'ctg^3(x*sqrt(3x + sqrt(x)))', 'ln(10x^3)/(1 - x^2)', 'arccos(1 - x^2)*sin x', // фото 19.12
   ];
   const lin6 = () => pick([`x - ${R(1, 4)}`, `${R(3, 7)} - ${R(2, 3)}x`, `${R(2, 5)}x + ${R(1, 6)}`, `${R(2, 5)} + ${R(2, 4)}x`]);
   const den = () => pick(['1 - x + x^2', `1 - ${R(2, 3)}x + x^2`, `x^2 + ${R(1, 5)}`, `${R(2, 4)} - x`, '1 - x', `x^2 - ${R(2, 3)}x + ${R(3, 6)}`]);
@@ -242,6 +243,29 @@
   Object.keys(GX).forEach(k => { GEN[k] = () => mk6(GX[k]()); });
   const K6 = KR.map((_, i) => 'k' + i);
 
+  // ---------- Уровень 7: разбор по шагам (тренажёр сам режет пример на кусочки) ----------
+  const G7 = {
+    a: () => `${pick(['ctg', 'tg', 'sin', 'cos', 'arctg'])}^${R(2, 3)}(${pick([`x*sqrt(${R(2, 5)}x + sqrt(x))`, `x*sqrt(${R(2, 5)}x + 1)`, `${R(2, 5)}x + sqrt(x)`, `x^2 + ${R(2, 5)}x`, `sqrt(x)*${R(2, 4)}x`])})`,
+    b: () => pick([`ln(${R(2, 12)}x^${R(2, 4)})/(1 - x^2)`, `ln(${R(2, 9)}x^${R(2, 3)})/(x^2 + ${R(1, 5)})`, `ln(${R(2, 5)}x + ${R(1, 4)})/(1 - x^2)`,
+      `sin(${R(2, 5)}x)/(1 - x^2)`, `e^(${R(2, 4)}x)/(x^2 + ${R(1, 5)})`, `ln(x^2 + ${R(1, 5)})/(${R(2, 5)} - x)`]),
+    c: () => pick(['arccos(1 - x^2)*sin x', `arccos(${R(2, 4)}x)*sin x`, 'arcsin(1 - x^2)*cos x', `arctg(1 - x^2)*sin(${R(2, 4)}x)`,
+      'arccos(x^2)*ln x', `arcsin(x/${R(2, 4)})*e^x`, `arctg(${R(2, 4)}x)*cos x`]),
+  };
+  const PHOTO = KR.slice(-3);
+  const TYPE_POOL = [ // пары «похоже, но снаружи другое»
+    'ctg^3(x)', 'ctg(x^3)', 'sin^2(3x)', 'sin(x^2)', 'sin(x)*ln(x)', 'sin(x*ln x)', 'ln(x)/x', 'ln(x/(x + 1))',
+    'sqrt(x^2 + 1)', 'sqrt(x)*cos x', 'e^(x^2)', 'e^x*x^2', '(x^2 + 1)^5', 'x^2 + sin x', 'arccos(1 - x^2)*sin x',
+    'arccos((1 - x^2)*sin x)', 'ln(10x^3)/(1 - x^2)', 'ln(10x^3/(1 - x^2))', 'ctg^3(x*sqrt(3x + sqrt(x)))', 'x*sqrt(3x + sqrt(x))',
+    'tg(x)^2 + 1', 'arctg(sqrt(x))', 'cos x/(x^2 + 1)', 'e^(sin x)',
+  ];
+  Object.keys(G7).forEach(k => { GEN['g7' + k] = () => mk6(G7[k]()); });
+  // Список функций для разбора: src — массив, 'type' (что снаружи?) или буквы генераторов 'abc'
+  function guideList(gd) {
+    if (gd.src === 'type') return TYPE_POOL.slice().sort(() => Math.random() - .5).slice(0, gd.n);
+    if (Array.isArray(gd.src)) return gd.src.slice(0, gd.n);
+    const out = []; for (let i = 0; i < gd.n; i++) out.push(G7[gd.src[i % gd.src.length]]()); return out;
+  }
+
   const LEVELS = [
     { id: 1, ico: '📋', name: 'Таблица', sub: '17 формул: сначала формула, потом примеры', keys: TABLE.flatMap((_, i) => ['t' + i, 'r' + i, 'e' + i]) },
     { id: 2, ico: '🔢', name: 'Числа, степени, корни', sub: '5x³, 3/x², 4√x', keys: ['pow', 'pow', 'inv', 'sqrt', 'sqrt', 'root'] },
@@ -249,6 +273,7 @@
     { id: 4, ico: '🧅', name: 'Луковица', sub: 'sin 3x, (2x+1)⁵, √(5x+2)', keys: ['sinkx', 'coskx', 'expkx', 'lnkx', 'powkx', 'sqkx', 'sin2', 'cos2', 'tgkx', 'expx2', 'sinx2'] },
     { id: 5, ico: '✖️', name: 'Произведение и дробь', sub: 'x·sin x, eˣ/x', keys: PRODS.map((_, i) => 'pr' + i).concat(QUOTS.map((_, i) => 'qu' + i)) },
     { id: 6, ico: '🧩', name: 'Как в контрольной', sub: 'arcsin²(…), ln(x−1)/(1−x), eˣ·sin x³', keys: K6.concat(['g1', 'g2', 'g3', 'g4']) },
+    { id: 7, ico: '🪜', name: 'Разбор по шагам', sub: 'ctg³(x√(3x+√x)), ln(10x³)/(1−x²), arccos(1−x²)·sin x', keys: ['g7a', 'g7b', 'g7c'].concat(K6.slice(-3)) },
   ];
 
   // ---------- Дорожки: учим по одной формуле ----------
@@ -300,7 +325,25 @@
       C('Дробь с ln, cos² и многочленом', `(u/v)′ = ${F('u′v − uv′', 'v<sup>2</sup>')}`, 'Сначала отдельно u′ и v′ (там своя луковица), потом подставляем в формулу дроби.', ['g2']),
       C('Произведение с луковицей', '(u·v)′ = u′v + uv′', `Пример: <span class="m">(e<sup>−x<sup>2</sup></sup>·sin x<sup>3</sup>)′ = −2x e<sup>−x<sup>2</sup></sup>·sin x<sup>3</sup> + e<sup>−x<sup>2</sup></sup>·3x<sup>2</sup>cos x<sup>3</sup></span>`, ['g3']),
       C('Много слоёв', '(f(g(h)))′ = f′·g′·h′', 'arctg(x + ln(2x − √…)) — снимаем по одному слою снаружи внутрь и всё перемножаем.', ['g4']),
-      { t: '📝 Варианты из контрольной', review: true, card: '<div class="cardex">12 функций с твоих фото — вперемешку.</div>', keys: K6 },
+      { t: '📝 Варианты из контрольной', review: true, card: '<div class="cardex">Функции с твоих фото — вперемешку.</div>', keys: K6 },
+    ],
+    7: [
+      { t: '🔎 Что сделано последним?', guide: { src: 'type', n: 8, type: true }, note: '8 быстрых вопросов «что снаружи»',
+        card: `<div class="cardex">Любой длинный пример решается одним вопросом, который задаём снова и снова:<br><b>«Какое действие сделано ПОСЛЕДНИМ?»</b><br><br>
+        Представь, что считаешь на калькуляторе. Какую кнопку нажмёшь в самом конце — то и снаружи:</div>
+        <div class="ex1 m">ctg<sup>3</sup>(x) → в конце возводим в куб → <b>степень</b><br>ctg(x<sup>3</sup>) → в конце берём ctg → <b>функция</b><br>sin x·ln x → в конце умножаем → <b>произведение</b><br>${F('ln x', 'x')} → в конце делим → <b>дробь</b></div>` },
+      { t: 'Степень снаружи: ctg³(…)', guide: { src: 'a', n: 2 }, note: '2 примера по шагам',
+        card: `<div class="cardex">ctg<sup>3</sup>(…) — это (ctg(…))<sup>3</sup>. Снимаем слои снаружи внутрь:</div>
+        <div class="ex1">1) куб: (u<sup>3</sup>)′ = 3u<sup>2</sup><br>2) ctg: (ctg u)′ = −${F(1, 'sin<sup>2</sup>u')}<br>3) середина — её производная<br>→ всё <b>перемножаем</b></div>
+        <div class="cardex">Тренажёр будет спрашивать по одному шагу. Ошибся — покажет, как надо, и пойдём дальше.</div>` },
+      { t: 'Дробь: ln(…)/(…)', guide: { src: 'b', n: 2 }, note: '2 примера по шагам',
+        card: `<div class="big2 m">(u/v)′ = ${F('u′·v − u·v′', 'v<sup>2</sup>')}</div><div class="cardex">u — верх, v — низ. Сначала находим u′ и v′ <b>отдельно</b> (там может быть своя луковица), потом подставляем.<br>
+        Пример: u = ln(10x<sup>3</sup>) → u′ = ${F(1, '10x<sup>3</sup>')}·30x<sup>2</sup> = ${F(3, 'x')}</div>` },
+      { t: 'Произведение: arccos(…)·sin x', guide: { src: 'c', n: 2 }, note: '2 примера по шагам',
+        card: `<div class="big2 m">(u·v)′ = u′·v + u·v′</div><div class="cardex">u = arccos(1 − x<sup>2</sup>) — это луковица: (arccos u)′ = −${F(1, S('1 − u<sup>2</sup>'))}, × (1 − x<sup>2</sup>)′ = −2x.<br>v = sin x → v′ = cos x.</div>` },
+      { t: '📝 Твои 3 примера с фото', guide: { src: PHOTO, n: 3 }, note: '3 примера с листочка — по шагам', card: '<div class="cardex">Те самые три примера с твоего листочка. Решаем по шагам.</div>' },
+      { t: '🎲 Похожие вперемешку', review: true, guide: { src: 'abc', n: 3 }, note: '3 новых примера по шагам', card: '<div class="cardex">Новые примеры того же вида. Каждый раз — другие числа.</div>' },
+      { t: '🏁 Сам целиком (без разбора)', review: true, card: '<div class="cardex">Теперь — весь ответ сразу, как в контрольной. Застрял — жми 💡 Подсказка.</div>', keys: ['g7a', 'g7b', 'g7c'].concat(K6.slice(-3)) },
     ],
   };
 
@@ -315,5 +358,5 @@
   }
   const check = (q, text) => MX.check(q.chk, text);
 
-  root.DERIV = { GEN, LEVELS, TABLE, PATHS, make, check, F, S, KR, GX };
+  root.DERIV = { GEN, LEVELS, TABLE, PATHS, make, check, F, S, KR, GX, guideList };
 })(typeof window !== 'undefined' ? window : globalThis);
