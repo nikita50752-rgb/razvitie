@@ -250,8 +250,11 @@
       () => trap(`${fn}(${k}x)`, `${fn} ${k}x — число ${k}x стоит <b>внутри</b> ${fn}. Это НЕ ${fn}<sup>${k}</sup>x!<br>(${fn} u)′ = ${fn === 'sin' ? 'cos u' : '−sin u'}, u′ = ${k}.`),
       () => trap(`${fn}^${k}(x)`, `${fn}<sup>${k}</sup>x = (${fn} x)<sup>${k}</sup> — <b>степень снаружи</b>. Это НЕ ${fn} ${k}x!<br>Степень вперёд, у степени минус один, × (${fn} x)′.`),
     ])(); },
-    mLn: () => { const b = R(1, 5), k = R(2, 6); return trap(pick(['ln(tg x)', 'ln(sin x)', 'ln(cos x)', `ln(x^2 + ${b})`, `ln(${k}x^3)`, `ln(e^x + ${b})`, 'ln(ctg x)']),
-      '(ln u)′ = u′/u. Внизу — <b>вся середина u</b>, а не x!<br>Было у тебя: (ln(tg x))′ = 1/x·cos²x ❌ → надо 1/tg x · 1/cos²x.'); },
+    mLn: () => { const b = R(1, 5), k = R(2, 6), u = pick(['tg x', 'sin x', 'cos x', `x^2 + ${b}`, `${k}x^3`, `e^x + ${b}`, 'ctg x']);
+      const pu = MX.parse(u), hu = MX.H(pu), hd = MX.H(MX.deriv(pu));
+      return trap(`ln(${u})`, `(ln u)′ = u′/u. Внизу — <b>вся середина u</b>, а не x!<br>
+        середина: u = ${hu}<br>множитель: u′ = ${hd}<br>ответ: y′ = ${F(hd, hu)} (потом можно сократить)<br>
+        Было у тебя: (ln(tg x))′ = 1/x·cos²x ❌ → надо 1/tg x · 1/cos²x.`); },
     mSq: () => { const b = R(1, 6); return trap(pick(['sqrt(tg x)', 'sqrt(sin x)', 'sqrt(cos x)', `sqrt(x^2 + ${b})`, 'sqrt(ln x)', `sqrt(e^x + ${b})`]),
       '(√u)′ = u′/(2√u). Под корнем остаётся <b>та же середина</b>, ничего не меняем!<br>Было у тебя: (√tg x)′ → под корнем появился cos x ❌'); },
     mTrig: () => { const k = R(2, 5), n = R(2, 4); return trap(`${pick(['cos', 'cos', 'sin', 'tg'])}^${n}(${k}x)`,
