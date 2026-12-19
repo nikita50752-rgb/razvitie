@@ -211,9 +211,19 @@ function bs() {
   const mm = INP.s.slice(0, INP.c).match(/(arcsin|arccos|arcctg|arctg|sin|cos|ctg|tg|ln|√|∛|∜|e\^)\($|log_$|[\s\S]$/);
   const L = mm[0].length; INP.s = INP.s.slice(0, INP.c - L) + INP.s.slice(INP.c); INP.c -= L; updInp();
 }
+// Перед прыжком из числителя: незакрытые sin( / cos( / ^( … в числителе «крадут» скобку числителя
+// ((sin(x)+cos(x|)/() → cos закрывал бы числитель). Закрываем их, пока «)» у курсора не станет скобкой числителя.
+function closeFns() {
+  for (let n = 0; n < 12; n++) {
+    let dep = 0, i = INP.c - 1;
+    for (; i >= 0; i--) { const ch = INP.s[i]; if (ch === ')') dep++; else if (ch === '(') { if (!dep) break; dep--; } }
+    if (i < 1 || !/[a-zа-я√∛∜^_]$/i.test(INP.s.slice(0, i))) return;
+    INP.s = INP.s.slice(0, INP.c) + ')' + INP.s.slice(INP.c); INP.c++;
+  }
+}
 function frac() { // 1-е нажатие: ▢/▢; дальше — перепрыгнуть в знаменатель / выйти из дроби
   const after = INP.s.slice(INP.c);
-  if (after.startsWith(')/(')) { INP.c += 3; updInp(); return; }
+  if (after.startsWith(')/(')) { closeFns(); INP.c += 3; updInp(); return; }
   if (after.startsWith(')')) { // курсор в знаменателе? ищем незакрытую «(» слева
     let dep = 0, i = INP.c - 1;
     for (; i >= 0; i--) { const ch = INP.s[i]; if (ch === ')') dep++; else if (ch === '(') { if (!dep) break; dep--; } }
