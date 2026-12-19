@@ -176,7 +176,7 @@ function vHome() {
   ${D.LEVELS.map(L => { const a = lvAcc(L.id); return `
   <div class="card lv" onclick="openPath(${L.id})">
     <div class="ic">${L.ico}</div>
-    <div class="sp"><b>${L.id}. ${L.name}</b><div class="hint m" style="font-family:inherit">${L.sub}</div><div class="stars">${stars(L.id)}</div></div>
+    <div class="sp"><b>${L.num || L.id}. ${L.name}</b><div class="hint m" style="font-family:inherit">${L.sub}</div><div class="stars">${stars(L.id)}</div></div>
     <div class="pc">${pDone(L.id)}/${D.PATHS[L.id].length}</div>
   </div>`; }).join('')}
   <div class="hint" style="text-align:center;margin:6px 0 10px">Справа — сколько шагов пройдено. Каждый уровень — по одной формуле</div>`;
@@ -420,7 +420,7 @@ function vStep() {
 }
 function vStepDone() {
   const {lv, i} = SES.step, P = D.PATHS[lv], p = SES.done, need = SES.need || 80, ok = p >= need, nx = P[i + 1];
-  const nl = D.LEVELS.find(x => x.id === lv + 1);
+  const nl = D.LEVELS[D.LEVELS.findIndex(x => x.id === lv) + 1];
   return `<div class="card" style="text-align:center;padding:26px 16px">
     <div class="big">${ok ? (p === 100 ? '🏆' : '🎉') : '📚'}</div>
     <h1>${ok ? 'Шаг пройден!' : 'Почти! Нужно ' + need + '%'}</h1>

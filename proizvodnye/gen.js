@@ -243,6 +243,29 @@
   Object.keys(GX).forEach(k => { GEN[k] = () => mk6(GX[k]()); });
   const K6 = KR.map((_, i) => 'k' + i);
 
+  // ---------- Уровень «Луковица: мои ошибки» (19.12 — примеры, где пользователь ошибался) ----------
+  const trap = (txt, t) => { const f = MX.parse(txt); return { q: MX.H(f), fx: txt, ok: MX.H(MX.deriv(f)), ex: `<div class="cardex">⚠️ ${t}</div>Решение по кусочкам:` + MX.steps(f) }; };
+  const MY = {
+    mPair: () => { const k = R(2, 7), fn = pick(['sin', 'cos']); return pick([
+      () => trap(`${fn}(${k}x)`, `${fn} ${k}x — число ${k}x стоит <b>внутри</b> ${fn}. Это НЕ ${fn}<sup>${k}</sup>x!<br>(${fn} u)′ = ${fn === 'sin' ? 'cos u' : '−sin u'}, u′ = ${k}.`),
+      () => trap(`${fn}^${k}(x)`, `${fn}<sup>${k}</sup>x = (${fn} x)<sup>${k}</sup> — <b>степень снаружи</b>. Это НЕ ${fn} ${k}x!<br>Степень вперёд, у степени минус один, × (${fn} x)′.`),
+    ])(); },
+    mLn: () => { const b = R(1, 5), k = R(2, 6); return trap(pick(['ln(tg x)', 'ln(sin x)', 'ln(cos x)', `ln(x^2 + ${b})`, `ln(${k}x^3)`, `ln(e^x + ${b})`, 'ln(ctg x)']),
+      '(ln u)′ = u′/u. Внизу — <b>вся середина u</b>, а не x!<br>Было у тебя: (ln(tg x))′ = 1/x·cos²x ❌ → надо 1/tg x · 1/cos²x.'); },
+    mSq: () => { const b = R(1, 6); return trap(pick(['sqrt(tg x)', 'sqrt(sin x)', 'sqrt(cos x)', `sqrt(x^2 + ${b})`, 'sqrt(ln x)', `sqrt(e^x + ${b})`]),
+      '(√u)′ = u′/(2√u). Под корнем остаётся <b>та же середина</b>, ничего не меняем!<br>Было у тебя: (√tg x)′ → под корнем появился cos x ❌'); },
+    mTrig: () => { const k = R(2, 5), n = R(2, 4); return trap(`${pick(['cos', 'cos', 'sin', 'tg'])}^${n}(${k}x)`,
+      `Три слоя: степень → функция → ${k}x. Середина <b>${k}x везде остаётся ${k}x</b> (не x!).<br>(cos u)′ = <b>−</b>sin u — минус не теряем.<br>Было у тебя: (cos³2x)′ = −3cos²x·2cos x ❌`); },
+    mExp: () => { const k = R(2, 5); return trap(pick(['e^(x^2)', `e^(${k}x^2)`, 'e^(-x^2)', 'e^(sin x)', 'e^(cos x)', 'e^(x^3)', `e^(sqrt(x))`]),
+      'Показатель у e <b>переписываем без изменений</b>, потом × его производная.<br>Было у тебя: (e<sup>x²</sup>)′ = 2x·e<sup>2x</sup> ❌ → надо 2x·e<sup>x²</sup>.'); },
+    mPow: () => { const k = R(2, 5), b = R(1, 7), n = R(3, 6); return trap(pick([`(${k}x + ${b})^${n}`, `(x^3 + ${b})^${n}`, `(x^2 - ${k}x)^${n}`, `(${b} - ${k}x)^${n}`]),
+      `Степень ${n} вперёд, у скобки <b>${n} − 1 = ${n - 1}</b>, внутри скобки <b>ничего не меняем</b>, потом × производная скобки.<br>Было у тебя: (…)⁵ → 10(…) ❌, x³ внутри → x² ❌`); },
+    mInv: () => { const a = R(2, 6), k = R(2, 4), b = R(1, 5), n = R(2, 3); return trap(pick([`${a}/x^${n}`, `1/(x^2 + ${b})`, `${a}/(${k}x + ${b})^${n}`]),
+      'Дробь → степень с минусом: a/uⁿ = a·u<sup>−n</sup>. Число a <b>не теряем</b>: a·(−n).<br>Было у тебя: (1/x²)′ = −1/x³ ❌ → надо −2/x³.'); },
+  };
+  Object.keys(MY).forEach(k => { GEN[k] = () => Object.assign({ ask: '⚠️ Ловушка — найди производную' }, MY[k]()); });
+  const MYK = Object.keys(MY);
+
   // ---------- Уровень 7: разбор по шагам (тренажёр сам режет пример на кусочки) ----------
   const G7 = {
     a: () => `${pick(['ctg', 'tg', 'sin', 'cos', 'arctg'])}^${R(2, 3)}(${pick([`x*sqrt(${R(2, 5)}x + sqrt(x))`, `x*sqrt(${R(2, 5)}x + 1)`, `${R(2, 5)}x + sqrt(x)`, `x^2 + ${R(2, 5)}x`, `sqrt(x)*${R(2, 4)}x`])})`,
@@ -271,6 +294,7 @@
     { id: 2, ico: '🔢', name: 'Числа, степени, корни', sub: '5x³, 3/x², 4√x', keys: ['pow', 'pow', 'inv', 'sqrt', 'sqrt', 'root'] },
     { id: 3, ico: '➕', name: 'Суммы', sub: 'x³ + sin x − 5', keys: ['sum2', 'sumc', 'sum3'] },
     { id: 4, ico: '🧅', name: 'Луковица', sub: 'sin 3x, (2x+1)⁵, √(5x+2)', keys: ['sinkx', 'coskx', 'expkx', 'lnkx', 'powkx', 'sqkx', 'sin2', 'cos2', 'tgkx', 'expx2', 'sinx2'] },
+    { id: 8, num: '4+', ico: '⚠️', name: 'Луковица: мои ошибки', sub: 'sin 5x / sin⁵x, ln(tg x), √(tg x), cos³(2x), e^(x²)', keys: MYK },
     { id: 5, ico: '✖️', name: 'Произведение и дробь', sub: 'x·sin x, eˣ/x', keys: PRODS.map((_, i) => 'pr' + i).concat(QUOTS.map((_, i) => 'qu' + i)) },
     { id: 6, ico: '🧩', name: 'Как в контрольной', sub: 'arcsin²(…), ln(x−1)/(1−x), eˣ·sin x³', keys: K6.concat(['g1', 'g2', 'g3', 'g4']) },
     { id: 7, ico: '🪜', name: 'Разбор по шагам', sub: 'ctg³(x√(3x+√x)), ln(10x³)/(1−x²), arccos(1−x²)·sin x', keys: ['g7a', 'g7b', 'g7c'].concat(K6.slice(-3)) },
@@ -314,6 +338,17 @@
       C('sin²x и cos²x', '(sin<sup>2</sup>x)′ = 2 sin x·cos x', 'sin²x = (sin x)². Снаружи квадрат → 2 sin x, × (sin x)′ = cos x.', ['sin2', 'cos2']),
       C('tg kx и sin(x²)', `(tg 3x)′ = ${F(3, 'cos<sup>2</sup>3x')}`, 'Тот же приём: снаружи по таблице, × производная середины.', ['tgkx', 'sinx2']),
       { t: '🔁 Повтор уровня', review: true, card: '<div class="cardex">Все луковицы вперемешку.</div>', keys: ['sinkx', 'coskx', 'expkx', 'lnkx', 'powkx', 'sqkx', 'sin2', 'cos2', 'tgkx', 'expx2', 'sinx2'] },
+    ],
+    8: [
+      C('sin 5x или sin⁵x?', '(sin 5x)′ = 5 cos 5x &nbsp;|&nbsp; (sin<sup>5</sup>x)′ = 5 sin<sup>4</sup>x·cos x', 'Сначала спроси: <b>что снаружи?</b><br>sin 5x — снаружи sin, внутри 5x.<br>sin⁵x = (sin x)⁵ — снаружи степень.', ['mPair']),
+      C('ln(…): внизу вся середина', `(ln u)′ = ${F('u′', 'u')}`, `Пример: <span class="m">(ln(tg x))′ = ${F(1, 'tg x')}·${F(1, 'cos<sup>2</sup>x')}</span><br>Внизу tg x, а не x. И cos²x — в знаменателе.`, ['mLn']),
+      C('√(…): под корнем та же середина', `(${S('u')})′ = ${F('u′', '2' + S('u'))}`, `Пример: <span class="m">(${S('tg x')})′ = ${F(1, '2' + S('tg x') + '·cos<sup>2</sup>x')}</span>`, ['mSq']),
+      C('cos³(2x): минус и середина', '(cos<sup>3</sup>2x)′ = 3cos<sup>2</sup>2x·(−sin 2x)·2', 'Три слоя: степень → cos → 2x. Каждый слой — множитель.<br>2x остаётся 2x везде, у cos — минус.<br>Ответ: <span class="m">−6 cos<sup>2</sup>2x·sin 2x</span>', ['mTrig']),
+      { t: '🔁 Повтор: sin, ln, √, cos³', review: true, card: '<div class="cardex">4 прошлые ловушки вперемешку.</div>', keys: ['mPair', 'mLn', 'mSq', 'mTrig'] },
+      C('e в степени: показатель не трогаем', '(e<sup>x²</sup>)′ = 2x·e<sup>x²</sup>', 'Наверху остаётся <b>то же самое</b> (x², а не 2x), потом × производная показателя.', ['mExp']),
+      C('Скобка в степени', '((2x + 1)<sup>5</sup>)′ = 5(2x + 1)<sup>4</sup>·2', 'Пиши 3 строчки, не считай в уме:<br>середина: u = 2x + 1<br>множитель: u′ = 2<br>ответ: 5u⁴·u′ = 10(2x + 1)⁴', ['mPow']),
+      C('Число в дроби не теряем', `(${F(1, X2)})′ = (x<sup>−2</sup>)′ = −2x<sup>−3</sup> = −${F(2, 'x<sup>3</sup>')}`, 'Дробь → степень с минусом, степень (вместе с минусом) — вперёд.', ['mInv']),
+      { t: '🎯 Все мои ошибки вперемешку', review: true, card: '<div class="cardex">Все ловушки вперемешку. Перед каждым примером: что снаружи? что внутри? середину переписываю без изменений.</div>', keys: MYK },
     ],
     5: [
       C('Произведение', '(u·v)′ = u′·v + u·v′', 'Первую меняем, вторую оставляем + первую оставляем, вторую меняем.<br>Пример: <span class="m">(x·sin x)′ = sin x + x cos x</span>', PRODS.map((_, i) => 'pr' + i)),
