@@ -287,14 +287,29 @@
     if (Number.isInteger(cn) && Number.isInteger(cd) && cd !== 0) {
       const g = gcd(Math.abs(cn), Math.abs(cd)) || 1; cn /= g; cd /= g;
       if (cd < 0) { cd = -cd; cn = -cn; }
-      const nn = cn < 0 ? neg(scale(-cn, rn)) : scale(cn, rn), dd = scale(cd, rd);
+      let nn = cn < 0 ? neg(scale(-cn, rn)) : scale(cn, rn), dd = scale(cd, rd);
       if (isNeg(nn)) return negS(Sdiv(nn.a[0].e, dd));
+      const cc = cancelND(nn, dd); if (cc) { nn = cc[0]; dd = cc[1]; }
       if (one(dd)) return nn;
       return { t: 'div', n: nn, d: dd };
     }
     return { t: 'div', n, d };
   }
   const negS = e => isNeg(e) ? e.a[0].e : zero(e) ? e : neg(e);
+  // сократить одинаковые множители сверху и снизу: 3x²/x³ → 3/x, (1−x²)/(1−x²)² → 1/(1−x²)
+  function cancelND(n, d) {
+    const fl = e => e.t === 'mul' ? e.a.slice() : [e];
+    const be = f => f.t === 'pow' && f.e.t === 'num' && !f.e.name && Number.isInteger(f.e.v) && f.e.v > 0 ? [f.b, f.e.v] : [f, 1];
+    const A = fl(n).map(be), B = fl(d).map(be); let hit = false;
+    for (const a of A) {
+      if (!hasX(a[0])) continue;
+      const ka = JSON.stringify(a[0]);
+      for (const b of B) if (a[1] > 0 && b[1] > 0 && JSON.stringify(b[0]) === ka) { const m = Math.min(a[1], b[1]); a[1] -= m; b[1] -= m; hit = true; }
+    }
+    if (!hit) return null;
+    const rb = L => { const f = L.filter(p => p[1] > 0).map(([b, e]) => e === 1 ? b : pow(b, N(e))); return f.length === 0 ? N(1) : f.length === 1 ? f[0] : mul(...f); };
+    return [rb(A), rb(B)];
+  }
   function Spow(b, e) {
     if (zero(e)) return N(1);
     if (one(e)) return b;

@@ -115,7 +115,8 @@ sup{font-size:.62em}
 .gopt{background:var(--card2);border:2px solid var(--line);border-radius:14px;padding:12px 14px;font-size:17px;color:var(--tx);text-align:left;min-height:52px;overflow-x:auto}
 .gopt.m{font-size:20px;text-align:center}.gopt.ok{border-color:var(--ok);background:rgba(34,197,94,.16)}.gopt.bad{border-color:var(--bad);background:rgba(239,68,68,.16)}.gopt.dim{opacity:.45}
 .nb{background:rgba(76,201,240,.07);border:1px dashed rgba(76,201,240,.45);border-radius:14px;padding:8px 12px;margin-bottom:12px}
-.nb .ln,.gcard .ln{overflow-x:auto;white-space:nowrap;font-size:17px;padding:3px 0}
+.nb .ln,.gcard .ln,.gfin .ln{white-space:normal;font-size:17px;padding:4px 0;line-height:2.3}
+.gexp .ln{white-space:normal;line-height:2}
 .gq{font-size:21px;overflow-x:auto;white-space:nowrap;padding:8px 0}
 .step.lock{opacity:.4;cursor:default}.step .tt{font-size:17px;overflow-x:auto}.step.rev{background:var(--card2)}
 </style>
@@ -455,14 +456,19 @@ function gSubmit() {
   if (/\(\)/.test(INP.s)) { $('#prev').innerHTML = '<span class="perr">Есть пустая клетка ▢ — заполни её</span>'; return; }
   const s = G.cur(), r = MX.check({mode: 'fwd', f: s.f}, INP.s);
   if (r.err) { $('#prev').innerHTML = '<span class="perr">⚠️ ' + r.err + ' — поправь запись</span>'; hap('warning'); return; }
-  G.ans = {right: r.ok, hint: r.hint, txt: INP.s}; gScore(r.ok); render();
+  G.ans = {right: r.ok, hint: r.hint, txt: INP.s};
+  if (!G.retry) gScore(r.ok && !G.hint); else hap(r.ok ? 'success' : 'error');
+  render();
 }
-function gDunno() { if (G.ans !== null) return; G.ans = {right: false, txt: ''}; gScore(false); render(); }
+function gDunno() { if (G.ans !== null) return; G.ans = {right: false, txt: ''}; if (!G.retry) gScore(false); render(); }
+function gHint() { if (G.ans !== null || G.hint) return; G.hint = true; render(); }
+function gRetry() { const t = G.ans && G.ans.txt || ''; G.ans = null; G.retry = true; INP = {s: t, c: t.length}; render(); }
+function gDunno2() { G.ans.show = true; render(); }
 function gNext() {
   const s = G.cur();
   if (s.k === 'input') G.nb.push(`<div class="ln m">(${s.q})′ = ${s.ok}</div>`);
   if (s.nb) G.nb.push(s.nb);
-  G.ans = null; INP = {s: '', c: 0}; G.si++;
+  G.ans = null; G.hint = false; G.retry = false; INP = {s: '', c: 0}; G.si++;
   if (G.si >= G.items[G.fi].steps.length) { G.fi++; G.si = 0; G.nb = []; }
   if (G.fi >= G.items.length) {
     const pct = G.all ? Math.round(100 * G.ok / G.all) : 100, need = 70;
@@ -474,6 +480,7 @@ function gNext() {
 }
 function gKey(e) {
   const s = G.cur();
+  if (G.ans !== null && s.k === 'input' && !G.ans.right && G.ans.txt && !G.ans.show) { if (e.key === 'Enter') gRetry(); return; }
   if (G.ans !== null || s.k === 'info' || s.k === 'final') { if (e.key === 'Enter') gNext(); return; }
   if (s.k === 'choice') { const j = +e.key - 1; if (j >= 0 && j < s.opts.length) gPick(j); return; }
   if (e.key === 'Backspace') { bs(); e.preventDefault(); return; }
@@ -491,7 +498,7 @@ function vGuide() {
   ${G.nb.length ? `<div class="nb"><div class="hint">📒 Уже нашли:</div>${G.nb.join('')}</div>` : ''}`;
   const nextBtn = lab => `<button class="btn" onclick="gNext()">${lab || 'Дальше →'}</button>`;
   if (s.k === 'info') return top + `<div class="card gcard"><h3>${s.title}</h3><div class="ltext">${s.html}</div></div>` + nextBtn('Понятно →');
-  if (s.k === 'final') return top + `<div class="exp ok"><b>🎉 Готово! Ответ:</b>${s.html}<div class="hint">Упрощать дальше не обязательно — так и можно записать.</div></div>` + nextBtn(G.fi + 1 < G.items.length ? 'Следующий пример →' : 'Закончить →');
+  if (s.k === 'final') return top + `<div class="exp ok gfin"><b>🎉 Готово! Ответ:</b>${s.html}</div>` + nextBtn(G.fi + 1 < G.items.length ? 'Следующий пример →' : 'Закончить →');
   if (s.k === 'choice') {
     const cls = j => a === null ? '' : j === s.right ? 'ok' : j === a.j ? 'bad' : 'dim';
     return top + `<div class="card"><div>${s.ask}</div>${G.type ? '' : `<div class="gq m">${s.q}</div>`}
@@ -502,11 +509,15 @@ function vGuide() {
   let yours = '';
   if (a && a.txt) { try { yours = MX.H(MX.parse(a.txt)); } catch (e) { yours = esc(a.txt); } }
   return top + `<div class="card"><div>Этот кусочек уже простой — найди его производную по таблице:</div><div class="gq m">(${s.q})′ = ?</div></div>
+  ${a === null && G.hint ? `<div class="hintbox gexp">💡 <b>Какие правила нужны:</b>${s.hint}</div>` : ''}
   ${a === null ? `<div class="inp"><div class="raw" id="raw" onclick="tapRaw(event)"></div><div class="prev" id="prev"></div></div>
   ${vKb({letters: []})}
-  <div class="acts"><button class="btn sec" onclick="gDunno()">🤷 Не знаю</button><button class="btn" onclick="gSubmit()">Проверить ✓</button></div>`
+  <div class="acts"><button class="btn sec" onclick="gHint()" ${G.hint ? 'disabled style="opacity:.4"' : ''}>💡 Подсказка</button><button class="btn sec" onclick="gDunno()">🤷 Не знаю</button><button class="btn" onclick="gSubmit()">Проверить ✓</button></div>`
   : `<div class="exp ${a.right ? 'ok' : 'bad'}"><b>${a.right ? '✅ Верно!' : a.hint === 'sign' ? '❌ Почти! Ошибка в знаке.' : a.hint === 'factor' ? '❌ Почти! Не то число-множитель.' : a.txt ? '❌ Не так.' : '📖 Смотри:'}</b>
-    ${a.txt ? `<div class="yours">Твой ответ: ${m(yours)}</div>` : ''}<div class="yours">Правильно: ${m(s.ok)}</div>${s.ex}</div>` + nextBtn()}`;
+    ${a.txt ? `<div class="yours">Твой ответ: ${m(yours)}</div>` : ''}
+    ${!a.right && a.txt && !a.show ? `<div class="h">${G.hint ? 'Попробуй исправить сам' : 'Открой 💡 подсказку и попробуй исправить сам'} — или посмотри решение.</div></div>
+  <button class="btn" onclick="gRetry()">🔁 Исправить свой ответ</button><button class="btn sec" onclick="G.ans.show=true;render()">📖 Показать решение</button>`
+    : `${a.right ? '' : `<div class="yours">Правильно: ${m(s.ok)}</div>`}<div class="gexp">${s.ex}</div></div>` + nextBtn()}`}`;
 }
 
 // ---------------- ШПАРГАЛКА ----------------
